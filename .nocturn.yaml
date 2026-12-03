@@ -1,0 +1,14 @@
+version: 1
+targets:
+  cli:
+    kind: cli
+    # .goreleaser.yaml builds ./cmd/codelens from cli/go.mod and bundles
+    # server/app's shadow JAR (built from the Gradle build, settings.gradle.kts)
+    # into each archive, the Homebrew formula and the .deb; release.yaml runs
+    # it on v* tags (v0.0.1 to v0.0.7 all match).
+    released: { tag_pattern: '^v\d{1,3}\.\d+\.\d+$', homebrew: codelens }
+    ships: [cli/go.mod, settings.gradle.kts]
+lockfiles:
+  # pyproject.toml has only the docs group (zensical and a theme); docs.yml
+  # and docs-pr.yml build the site with `uv sync --locked --group docs`.
+  uv.lock: { role: build-tool }
