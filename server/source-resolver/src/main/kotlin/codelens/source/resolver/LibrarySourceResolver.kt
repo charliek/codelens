@@ -109,7 +109,7 @@ class LibrarySourceResolver(
 
         if (coordinates != null) {
             // Try source JAR resolution
-            val sourceJarResult = resolveFromSourceJar(fqn, coordinates, forceRefresh)
+            val sourceJarResult = resolveFromSourceJar(fqn, jarFile, coordinates, forceRefresh)
             if (sourceJarResult.isSuccess) {
                 return sourceJarResult
             }
@@ -138,6 +138,7 @@ class LibrarySourceResolver(
      */
     private fun resolveFromSourceJar(
         fqn: String,
+        binaryJar: File,
         coordinates: MavenCoordinates,
         forceRefresh: Boolean,
     ): Result<LibrarySourceInfo> {
@@ -172,7 +173,7 @@ class LibrarySourceResolver(
             }
 
         // Extract source from JAR
-        val source = extractor.extractSource(sourceJar, fqn)
+        val source = extractor.extractSource(sourceJar, fqn, SourceFileAttribute.read(binaryJar, fqn))
         return if (source != null) {
             Result.success(
                 LibrarySourceInfo(

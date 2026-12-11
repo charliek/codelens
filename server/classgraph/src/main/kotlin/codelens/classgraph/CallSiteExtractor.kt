@@ -214,18 +214,37 @@ class CallSiteExtractor(
 
         private fun toConstantArg(value: Any?): ConstantArg? =
             when (value) {
-                is String -> ConstantArg(ConstantKind.STRING, value)
-                is Int -> ConstantArg(ConstantKind.INT, value.toString())
-                is Long -> ConstantArg(ConstantKind.LONG, value.toString())
-                is Float -> ConstantArg(ConstantKind.FLOAT, value.toString())
-                is Double -> ConstantArg(ConstantKind.DOUBLE, value.toString())
-                is Type ->
+                is String -> {
+                    ConstantArg(ConstantKind.STRING, value)
+                }
+
+                is Int -> {
+                    ConstantArg(ConstantKind.INT, value.toString())
+                }
+
+                is Long -> {
+                    ConstantArg(ConstantKind.LONG, value.toString())
+                }
+
+                is Float -> {
+                    ConstantArg(ConstantKind.FLOAT, value.toString())
+                }
+
+                is Double -> {
+                    ConstantArg(ConstantKind.DOUBLE, value.toString())
+                }
+
+                is Type -> {
                     if (value.sort == Type.OBJECT || value.sort == Type.ARRAY) {
                         ConstantArg(ConstantKind.CLASS, value.className)
                     } else {
                         null
                     }
-                else -> null
+                }
+
+                else -> {
+                    null
+                }
             }
     }
 }

@@ -7,8 +7,8 @@ This covers building codelens from a checkout. For installing a release, see
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| JDK | 21 | For the server; via SDKMAN (`.sdkmanrc` pins `21.0.9-amzn`) |
-| Go | 1.24 | Via [mise](https://mise.jdx.dev/) (`mise install` reads `.mise.toml`) |
+| JDK | 25 | For the server; via mise (`.mise.toml` pins `corretto-25`) or SDKMAN (`.sdkmanrc` pins `25.0.5.1.2-amzn`) |
+| Go | 1.27 | Via [mise](https://mise.jdx.dev/) (`mise install` reads `.mise.toml`) |
 | golangci-lint | 2.10.1 | Via mise |
 | Gradle | 9.x | Bundled via the wrapper (`./gradlew`) |
 

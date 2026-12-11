@@ -24,6 +24,7 @@ var fixture struct {
 	ratpackPath   string // test-fixtures/sample-ratpack-app
 	springPath    string // test-fixtures/sample-spring-boot-app
 	micronautPath string // test-fixtures/sample-micronaut-app
+	modernPath    string // test-fixtures/sample-modern-jvm-app (Java 25 + Kotlin)
 }
 
 // startedProjects tracks which fixture projects we started a server for, so
@@ -33,9 +34,22 @@ var startedProjects = map[string]bool{}
 // skipMissingPrereqs is set when setup() detects that the JAR is unavailable.
 var skipMissingPrereqs string
 
+// setupFailure is set when the prerequisites are present but preparing them
+// failed (the Go build, or compiling a fixture). Unlike a missing JAR, that is
+// a real failure: skipping would report the suite green with nothing checked.
+var setupFailure string
+
+// brokenSetup marks a setup error that must fail the suite rather than skip it.
+type brokenSetup struct{ error }
+
 func TestMain(m *testing.M) {
 	if err := setup(); err != nil {
-		skipMissingPrereqs = err.Error()
+		var broken brokenSetup
+		if errors.As(err, &broken) {
+			setupFailure = err.Error()
+		} else {
+			skipMissingPrereqs = err.Error()
+		}
 	}
 	code := m.Run()
 	teardown()
@@ -52,7 +66,8 @@ func setup() error {
 	fixture.ratpackPath = filepath.Join(repo, "test-fixtures", "sample-ratpack-app")
 	fixture.springPath = filepath.Join(repo, "test-fixtures", "sample-spring-boot-app")
 	fixture.micronautPath = filepath.Join(repo, "test-fixtures", "sample-micronaut-app")
-	for _, p := range []string{fixture.ratpackPath, fixture.springPath, fixture.micronautPath} {
+	fixture.modernPath = filepath.Join(repo, "test-fixtures", "sample-modern-jvm-app")
+	for _, p := range fixturePaths() {
 		if _, err := os.Stat(p); err != nil {
 			return fmt.Errorf("test fixture not found at %s", p)
 		}
@@ -66,7 +81,7 @@ func setup() error {
 	// Build the Go binary into a temp location so we test the latest source.
 	tmp, err := os.MkdirTemp("", "codelens-e2e-*")
 	if err != nil {
-		return err
+		return brokenSetup{err}
 	}
 	fixture.goBin = filepath.Join(tmp, "codelens-go")
 	// Embed version.txt (gitignored, regenerated each build) before building,
@@ -76,13 +91,13 @@ func setup() error {
 	gen.Dir = filepath.Join(repo, "cli")
 	gen.Env = os.Environ()
 	if out, err := gen.CombinedOutput(); err != nil {
-		return fmt.Errorf("go generate failed: %v\n%s", err, out)
+		return brokenSetup{fmt.Errorf("go generate failed: %v\n%s", err, out)}
 	}
 	build := exec.Command("go", "build", "-o", fixture.goBin, "./cmd/codelens")
 	build.Dir = filepath.Join(repo, "cli")
 	build.Env = os.Environ()
 	if out, err := build.CombinedOutput(); err != nil {
-		return fmt.Errorf("go build failed: %v\n%s", err, out)
+		return brokenSetup{fmt.Errorf("go build failed: %v\n%s", err, out)}
 	}
 
 	// Compile the fixtures so the server has real bytecode to scan. The server
@@ -90,9 +105,9 @@ func setup() error {
 	// so on a clean checkout there are no .class files. Run only after the JAR
 	// check above so the plain `go test ./...` job — which returns early when
 	// the JAR is absent — never triggers a fixture build. Idempotent.
-	for _, p := range []string{fixture.ratpackPath, fixture.springPath, fixture.micronautPath} {
+	for _, p := range fixturePaths() {
 		if err := compileFixture(p); err != nil {
-			return err
+			return brokenSetup{err}
 		}
 	}
 
@@ -100,10 +115,14 @@ func setup() error {
 	// isolates it from any developer state.
 	fixture.tmpHome = filepath.Join(tmp, "home")
 	if err := os.MkdirAll(fixture.tmpHome, 0o755); err != nil {
-		return err
+		return brokenSetup{err}
 	}
 
 	return nil
+}
+
+func fixturePaths() []string {
+	return []string{fixture.ratpackPath, fixture.springPath, fixture.micronautPath, fixture.modernPath}
 }
 
 func teardown() {
@@ -256,6 +275,37 @@ func TestE2EMicronaut(t *testing.T) {
 	runSuite(t, fixture.micronautPath, micronautCases, filepath.Join("testdata", "golden", "micronaut"))
 }
 
+// TestE2EModern exercises the sample-modern-jvm-app fixture: Java 25 bytecode
+// (records, sealed types, pattern switches, flexible constructor bodies, module
+// imports, scoped values, virtual threads) mixed with Kotlin file facades and
+// multi-class files. It is the regression net for the bytecode libraries
+// (ClassGraph, ASM) reading the newest class-file version the server supports,
+// and for source lookup of classes whose file isn't named after them. Goldens
+// live under testdata/golden/modern/.
+func TestE2EModern(t *testing.T) {
+	guardE2E(t)
+	// The fixture only proves anything if it really is Java 25 bytecode.
+	class := filepath.Join(fixture.modernPath, "build", "classes", "java", "main",
+		"com", "example", "orders", "service", "PaymentService.class")
+	if major := classFileMajor(t, class); major != 69 {
+		t.Fatalf("%s has class-file major version %d, want 69 (Java 25)", class, major)
+	}
+	runSuite(t, fixture.modernPath, modernCases, filepath.Join("testdata", "golden", "modern"))
+}
+
+// classFileMajor reads the class-file major version (bytes 6-7, big-endian).
+func classFileMajor(t *testing.T, path string) int {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read %s: %v", path, err)
+	}
+	if len(b) < 8 {
+		t.Fatalf("%s is not a class file", path)
+	}
+	return int(b[6])<<8 | int(b[7])
+}
+
 // TestE2ETableSmoke exercises the human-readable (--table) output path against
 // a live ratpack server. Unlike the golden suites (which always pass --json),
 // this proves the table renderers decode real server responses: the substring
@@ -308,6 +358,9 @@ func guardE2E(t *testing.T) {
 	t.Helper()
 	if testing.Short() {
 		t.Skip("e2e tests require the server JAR and a live JVM; skipped in -short mode")
+	}
+	if setupFailure != "" {
+		t.Fatalf("e2e setup failed: %s", setupFailure)
 	}
 	if skipMissingPrereqs != "" {
 		t.Skipf("e2e prerequisites not available: %s", skipMissingPrereqs)

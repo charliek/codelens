@@ -1,6 +1,6 @@
 {
   "durationMs": "__BLANK__",
-  "errorCount": 34,
+  "errorCount": 35,
   "errors": [
     {
       "canBeAutoCorrected": true,
@@ -148,6 +148,13 @@
       "detail": "Missing spacing before \"{\"",
       "line": 7,
       "ruleId": "standard:curly-spacing"
+    },
+    {
+      "canBeAutoCorrected": true,
+      "col": 12,
+      "detail": "Expected a whitespace before 'then' block",
+      "line": 7,
+      "ruleId": "standard:then-spacing"
     },
     {
       "canBeAutoCorrected": true,

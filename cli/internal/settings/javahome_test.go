@@ -57,18 +57,18 @@ func TestResolveServerJavaHome_PicksHighestInRange(t *testing.T) {
 	t.Setenv("HOMEBREW_PREFIX", t.TempDir())       // isolate from any system Homebrew JDKs
 	t.Setenv("CODELENS_JAVA_VM_DIRS", t.TempDir()) // isolate from any system /Library/Java or /usr/lib/jvm
 	t.Setenv("MISE_DATA_DIR", t.TempDir())         // isolate from any system mise installs
-	// 17 is below the floor, 26 is above the ceiling; 21 and 25 are in range.
-	fakeSDKManJDK(t, tmp, "17.0.10-tem")
+	// 21 is below the floor, 28 is above the ceiling; 25 and 27 are in range.
 	fakeSDKManJDK(t, tmp, "21.0.9-amzn")
 	fakeSDKManJDK(t, tmp, "25-amzn")
-	fakeSDKManJDK(t, tmp, "26-open")
+	fakeSDKManJDK(t, tmp, "27-open")
+	fakeSDKManJDK(t, tmp, "28-open")
 
 	home, major := ResolveServerJavaHome(&Settings{})
-	if major != 25 {
-		t.Fatalf("expected major 25, got %d (home %s)", major, home)
+	if major != 27 {
+		t.Fatalf("expected major 27, got %d (home %s)", major, home)
 	}
-	if filepath.Base(home) != "25-amzn" {
-		t.Errorf("expected 25-amzn home, got %s", home)
+	if filepath.Base(home) != "27-open" {
+		t.Errorf("expected 27-open home, got %s", home)
 	}
 }
 
@@ -78,8 +78,8 @@ func TestResolveServerJavaHome_NoneInRange(t *testing.T) {
 	t.Setenv("HOMEBREW_PREFIX", t.TempDir())       // isolate from any system Homebrew JDKs
 	t.Setenv("CODELENS_JAVA_VM_DIRS", t.TempDir()) // isolate from system /Library/Java or /usr/lib/jvm
 	t.Setenv("MISE_DATA_DIR", t.TempDir())         // isolate from system mise installs
-	fakeSDKManJDK(t, tmp, "17.0.10-tem")
-	fakeSDKManJDK(t, tmp, "26-open")
+	fakeSDKManJDK(t, tmp, "21.0.9-amzn")
+	fakeSDKManJDK(t, tmp, "28-open")
 
 	if home, major := ResolveServerJavaHome(&Settings{}); home != "" || major != 0 {
 		t.Errorf("expected no in-range JDK; got home=%q major=%d", home, major)

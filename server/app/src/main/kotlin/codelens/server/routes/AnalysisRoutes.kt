@@ -78,7 +78,7 @@ private fun <T> List<T>.pageOf(
  */
 fun Route.analysisRoutes(analysisService: AnalysisService) {
     route("/api/v1") {
-        /**
+        /*
          * GET /api/v1/stats
          * Get scan statistics.
          */
@@ -98,7 +98,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             }
         }
 
-        /**
+        /*
          * GET /api/v1/classes
          * List classes with optional filtering.
          *
@@ -159,7 +159,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             call.respond(response)
         }
 
-        /**
+        /*
          * GET /api/v1/classes/{fqn}
          * Get full details for a specific class.
          */
@@ -181,7 +181,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             }
         }
 
-        /**
+        /*
          * GET /api/v1/implementations/{fqn}
          * Find all implementations of an interface or subclasses of a class.
          *
@@ -205,7 +205,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             )
         }
 
-        /**
+        /*
          * GET /api/v1/hierarchy/{fqn}
          * Get the class hierarchy for a given class.
          */
@@ -227,7 +227,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             }
         }
 
-        /**
+        /*
          * GET /api/v1/dependencies/{fqn}
          * Get dependencies for a class.
          *
@@ -250,7 +250,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             )
         }
 
-        /**
+        /*
          * GET /api/v1/annotations/usages/{fqn}
          * Find every place an annotation is applied, with the matched annotation's
          * typed attribute values inline.
@@ -334,7 +334,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             )
         }
 
-        /**
+        /*
          * GET /api/v1/methods
          * Search methods across all classes.
          *
@@ -382,7 +382,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             )
         }
 
-        /**
+        /*
          * GET /api/v1/calls/{fqn}
          * Extract the invocations a class's method bodies make (raw bytecode
          * call-site facts). Uses the same multi-segment FQN capture as the
@@ -422,7 +422,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             respondCalls(analysisService.getCalls(fqn, method, descriptor, inMethodsReturning, inMethodsAnnotated))
         }
 
-        /**
+        /*
          * GET /api/v1/xref/{typeFqn}
          * Find everything across the project that references a type (inverse
          * cross-reference), grouped by reference kind.
@@ -503,7 +503,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             )
         }
 
-        /**
+        /*
          * GET /api/v1/graph
          * The project-wide dependency graph (project classes + project-to-project
          * dependencies).
@@ -518,7 +518,7 @@ fun Route.analysisRoutes(analysisService: AnalysisService) {
             }
         }
 
-        /**
+        /*
          * GET /api/v1/graph/foundation
          * Foundation classes — the most depended-on project classes.
          *

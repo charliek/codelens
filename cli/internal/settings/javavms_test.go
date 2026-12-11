@@ -236,11 +236,11 @@ func TestResolveServerJavaHome_JavaVMsOnly(t *testing.T) {
 	t.Setenv("CODELENS_JAVA_VM_DIRS", t.TempDir())
 	// Drop one JavaVMs install in the configured dir.
 	vmRoot := os.Getenv("CODELENS_JAVA_VM_DIRS")
-	fakeMacOSVMJDK(t, vmRoot, "temurin-21.jdk")
+	fakeMacOSVMJDK(t, vmRoot, "temurin-25.jdk")
 
 	home, major := ResolveServerJavaHome(&Settings{})
-	if major != 21 {
-		t.Fatalf("major = %d, want 21 (home %s)", major, home)
+	if major != 25 {
+		t.Fatalf("major = %d, want 25 (home %s)", major, home)
 	}
 	if !strings.HasSuffix(home, "Contents/Home") {
 		t.Errorf("home should end with Contents/Home; got %q", home)
@@ -253,13 +253,13 @@ func TestResolveServerJavaHome_SDKManBeatsJavaVMs(t *testing.T) {
 	t.Setenv("HOMEBREW_PREFIX", t.TempDir())
 	t.Setenv("MISE_DATA_DIR", t.TempDir())
 	t.Setenv("CODELENS_JAVA_VM_DIRS", t.TempDir())
-	fakeSDKManJDK(t, tmp, "21.0.9-amzn")
+	fakeSDKManJDK(t, tmp, "25.0.5-amzn")
 	vmRoot := os.Getenv("CODELENS_JAVA_VM_DIRS")
-	fakeMacOSVMJDK(t, vmRoot, "temurin-21.jdk")
+	fakeMacOSVMJDK(t, vmRoot, "temurin-25.jdk")
 
 	home, major := ResolveServerJavaHome(&Settings{})
-	if major != 21 {
-		t.Fatalf("major = %d, want 21", major)
+	if major != 25 {
+		t.Fatalf("major = %d, want 25", major)
 	}
 	if !strings.Contains(home, ".sdkman") {
 		t.Errorf("expected SDKMAN to win on ties; got %q", home)
@@ -308,7 +308,7 @@ func TestInstalledJavaSummaries_IncludesOlderHomebrewKegs(t *testing.T) {
 
 // The broadened Homebrew enumeration must NOT affect server-JVM
 // selection — ResolveServerJavaHome should still pick the highest in
-// [ServerJavaFloor, ServerJavaCeiling] = [21, 25] and ignore older kegs.
+// [ServerJavaFloor, ServerJavaCeiling] = [25, 27] and ignore older kegs.
 func TestResolveServerJavaHome_IgnoresOlderHomebrewKegs(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("HOME", tmp)
@@ -319,13 +319,14 @@ func TestResolveServerJavaHome_IgnoresOlderHomebrewKegs(t *testing.T) {
 	fakeHomebrewKeg(t, tmp, 8)
 	fakeHomebrewKeg(t, tmp, 17)
 	fakeHomebrewKeg(t, tmp, 21)
+	fakeHomebrewKeg(t, tmp, 25)
 
 	home, major := ResolveServerJavaHome(&Settings{})
-	if major != 21 {
-		t.Fatalf("major = %d, want 21 (8 and 17 are below floor)", major)
+	if major != 25 {
+		t.Fatalf("major = %d, want 25 (8, 17 and 21 are below floor)", major)
 	}
-	if !strings.Contains(home, "openjdk@21") {
-		t.Errorf("home = %q, want openjdk@21", home)
+	if !strings.Contains(home, "openjdk@25") {
+		t.Errorf("home = %q, want openjdk@25", home)
 	}
 }
 

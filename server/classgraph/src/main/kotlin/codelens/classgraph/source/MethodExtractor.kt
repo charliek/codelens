@@ -161,6 +161,7 @@ class MethodExtractor {
                             braceCount++
                             foundStart = true
                         }
+
                         '}' -> {
                             braceCount--
                             if (foundStart && braceCount == 0) {
@@ -208,6 +209,7 @@ class MethodExtractor {
                     }
                 }
             }
+
             SourceLanguage.JAVA -> {
                 // Java: look for return type before method name
                 val beforeMethod = line.substringBefore(methodName).trim()
@@ -216,6 +218,7 @@ class MethodExtractor {
                     return true
                 }
             }
+
             else -> {
                 return line.contains("{") || (index < lines.size - 1 && lines[index + 1].trim().startsWith("{"))
             }

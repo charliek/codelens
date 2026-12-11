@@ -1,0 +1,122 @@
+{
+  "fqn": "com.example.orders.service.OrderService",
+  "methods": [
+    {
+      "calls": [
+        {
+          "constantArgs": [],
+          "descriptor": "(Lcom/example/orders/domain/OrderStatus;)Ljava/util/List;",
+          "isInterface": true,
+          "lineNumber": 40,
+          "methodName": "findByStatus",
+          "ownerType": "com.example.orders.repo.OrderRepository"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/util/concurrent/ExecutorService;",
+          "isInterface": false,
+          "lineNumber": 41,
+          "methodName": "newVirtualThreadPerTaskExecutor",
+          "ownerType": "java.util.concurrent.Executors"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/util/stream/Stream;",
+          "isInterface": true,
+          "lineNumber": 42,
+          "methodName": "stream",
+          "ownerType": "java.util.List"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "(Lcom/example/orders/service/OrderService;Ljava/util/concurrent/ExecutorService;Ljava/lang/String;)Ljava/util/function/Function;",
+          "implMethodName": "lambda$payAllPending$0",
+          "implMethodOwner": "com.example.orders.service.OrderService",
+          "invokeDynamic": true,
+          "isInterface": false,
+          "lineNumber": 42,
+          "methodName": "apply",
+          "ownerType": "java.util.function.Function"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "(Ljava/util/function/Function;)Ljava/util/stream/Stream;",
+          "isInterface": true,
+          "lineNumber": 43,
+          "methodName": "map",
+          "ownerType": "java.util.stream.Stream"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/util/List;",
+          "isInterface": true,
+          "lineNumber": 44,
+          "methodName": "toList",
+          "ownerType": "java.util.stream.Stream"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/util/stream/Stream;",
+          "isInterface": true,
+          "lineNumber": 45,
+          "methodName": "stream",
+          "ownerType": "java.util.List"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/util/function/Function;",
+          "implMethodName": "await",
+          "implMethodOwner": "com.example.orders.service.OrderService",
+          "invokeDynamic": true,
+          "isInterface": false,
+          "lineNumber": 45,
+          "methodName": "apply",
+          "ownerType": "java.util.function.Function"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "(Ljava/util/function/Function;)Ljava/util/stream/Stream;",
+          "isInterface": true,
+          "lineNumber": 45,
+          "methodName": "map",
+          "ownerType": "java.util.stream.Stream"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/util/List;",
+          "isInterface": true,
+          "lineNumber": 45,
+          "methodName": "toList",
+          "ownerType": "java.util.stream.Stream"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()V",
+          "isInterface": true,
+          "lineNumber": 46,
+          "methodName": "close",
+          "ownerType": "java.util.concurrent.ExecutorService"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()V",
+          "isInterface": true,
+          "lineNumber": 41,
+          "methodName": "close",
+          "ownerType": "java.util.concurrent.ExecutorService"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "(Ljava/lang/Throwable;)V",
+          "isInterface": false,
+          "lineNumber": 41,
+          "methodName": "addSuppressed",
+          "ownerType": "java.lang.Throwable"
+        }
+      ],
+      "descriptor": "(Ljava/lang/String;)Ljava/util/List;",
+      "methodName": "payAllPending"
+    }
+  ],
+  "totalCalls": 13
+}

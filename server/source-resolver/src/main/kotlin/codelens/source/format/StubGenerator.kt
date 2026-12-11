@@ -302,9 +302,15 @@ class StubGenerator {
         sb.append("): ${kotlinType(method.returnType)}")
 
         when {
-            method.isAbstract || isInterface -> {} // No body needed
-            format == SourceFormat.SIGNATURES -> {} // No body for signatures
-            else -> sb.append(" = TODO()")
+            method.isAbstract || isInterface -> {}
+
+            // No body needed
+            format == SourceFormat.SIGNATURES -> {}
+
+            // No body for signatures
+            else -> {
+                sb.append(" = TODO()")
+            }
         }
 
         return sb.toString()
@@ -317,10 +323,17 @@ class StubGenerator {
         filter: VisibilityFilter,
     ): Boolean =
         when (filter) {
-            VisibilityFilter.ALL -> true
-            VisibilityFilter.PUBLIC -> visibility == Visibility.PUBLIC
-            VisibilityFilter.PUBLIC_PROTECTED ->
+            VisibilityFilter.ALL -> {
+                true
+            }
+
+            VisibilityFilter.PUBLIC -> {
+                visibility == Visibility.PUBLIC
+            }
+
+            VisibilityFilter.PUBLIC_PROTECTED -> {
                 visibility == Visibility.PUBLIC || visibility == Visibility.PROTECTED
+            }
         }
 
     private fun javaVisibility(visibility: Visibility): String =
@@ -333,9 +346,13 @@ class StubGenerator {
 
     private fun kotlinVisibility(visibility: Visibility): String =
         when (visibility) {
-            Visibility.PUBLIC -> "" // public is default in Kotlin
+            Visibility.PUBLIC -> ""
+
+            // public is default in Kotlin
             Visibility.PROTECTED -> "protected "
+
             Visibility.PRIVATE -> "private "
+
             Visibility.PACKAGE_PRIVATE -> "internal "
         }
 

@@ -54,8 +54,8 @@ class MavenCentralClientTest {
         val response = httpClient.newCall(request).execute()
 
         assertTrue(response.isSuccessful)
-        val bytes = response.body?.bytes()
-        assertEquals(validZipBytes.size, bytes?.size)
+        val bytes = response.body.bytes()
+        assertEquals(validZipBytes.size, bytes.size)
     }
 
     @Test

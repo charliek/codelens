@@ -2,7 +2,7 @@
   "durationMs": "__BLANK__",
   "fileResults": [
     {
-      "errorCount": 34,
+      "errorCount": 35,
       "errors": [
         {
           "canBeAutoCorrected": true,
@@ -153,6 +153,13 @@
         },
         {
           "canBeAutoCorrected": true,
+          "col": 12,
+          "detail": "Expected a whitespace before 'then' block",
+          "line": 7,
+          "ruleId": "standard:then-spacing"
+        },
+        {
+          "canBeAutoCorrected": true,
           "col": 17,
           "detail": "Unexpected spacing after \"(\"",
           "line": 8,
@@ -249,5 +256,5 @@
   "filesScanned": 4,
   "filesWithErrors": 1,
   "projectPath": "{{PROJECT}}",
-  "totalErrorCount": 34
+  "totalErrorCount": 35
 }

@@ -36,7 +36,7 @@ fun Route.ktlintRoutes(ktlintService: KtlintService) {
         // Lint all Kotlin files in the project.
         // Request body: { "pattern": "...", "includeTests": true }
         post("/lint/project") {
-            val request = call.receiveNullable<LintProjectRequest>() ?: LintProjectRequest()
+            val request = call.receive<LintProjectRequest?>() ?: LintProjectRequest()
             try {
                 val result = ktlintService.lintProject(request.pattern, request.includeTests)
                 call.respond(result)
@@ -76,7 +76,7 @@ fun Route.ktlintRoutes(ktlintService: KtlintService) {
         // Format all Kotlin files in the project.
         // Request body: { "pattern": "...", "includeTests": true, "dryRun": false }
         post("/format/project") {
-            val request = call.receiveNullable<FormatProjectRequest>() ?: FormatProjectRequest()
+            val request = call.receive<FormatProjectRequest?>() ?: FormatProjectRequest()
             try {
                 val result =
                     ktlintService.formatProject(

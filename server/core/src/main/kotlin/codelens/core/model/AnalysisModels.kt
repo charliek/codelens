@@ -312,4 +312,11 @@ data class ClassInfo(
      */
     @Transient
     val interfaceTypeArgs: List<String> = emptyList(),
+    /**
+     * The bytecode's `SourceFile` attribute (e.g. `Application.kt` for the
+     * `ApplicationKt` facade), used to find the class's source file when its
+     * name differs from the class name. Server-internal; not serialized.
+     */
+    @Transient
+    val sourceFile: String? = null,
 )

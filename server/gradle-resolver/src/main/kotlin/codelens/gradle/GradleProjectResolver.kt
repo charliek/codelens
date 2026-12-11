@@ -90,7 +90,7 @@ class GradleProjectResolver : ClasspathResolver {
                 }
 
                 // Parse the output file
-                return parseClasspathOutput(outputFile!!, projectDir)
+                return parseClasspathOutput(outputFile, projectDir)
             }
         } catch (e: ClasspathResolutionException) {
             throw e
@@ -292,7 +292,11 @@ class GradleProjectResolver : ClasspathResolver {
                     inSourceRoots = line.contains("SOURCE_ROOTS")
                     inArtifactMappings = line.contains("ARTIFACT_MAPPINGS")
                 }
-                line.isBlank() -> continue
+
+                line.isBlank() -> {
+                    continue
+                }
+
                 inArtifactMappings -> {
                     // Format: groupId:artifactId:version|jarPath
                     val parts = line.split("|")
@@ -308,6 +312,7 @@ class GradleProjectResolver : ClasspathResolver {
                         }
                     }
                 }
+
                 inSourceRoots -> {
                     // Format: path|language|sourceSet|module
                     val parts = line.split("|")
@@ -325,10 +330,12 @@ class GradleProjectResolver : ClasspathResolver {
                         }
                     }
                 }
+
                 inProjectOutputs -> {
                     val file = File(line)
                     if (file.exists()) projectOutputDirs.add(file)
                 }
+
                 inClasspathEntries -> {
                     val file = File(line)
                     if (file.exists()) classpathEntries.add(file)

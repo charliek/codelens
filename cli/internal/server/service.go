@@ -438,10 +438,10 @@ func augmentReadyError(err error, logPath string) error {
 	}
 	content := string(data)
 	if strings.Contains(content, "Unsupported class file major version") {
-		return fmt.Errorf("%w (gradle/java incompatibility in %s: the project's gradle version cannot run with java 21 — install an older java with `sdk install java 11.0.20-tem` or pass --project-java)", err, logPath)
+		return fmt.Errorf("%w (gradle/java incompatibility in %s: the project's gradle version cannot run on the selected java — install an older java with `sdk install java 11.0.20-tem` or pass --project-java)", err, logPath)
 	}
 	if strings.Contains(content, "UnsupportedClassVersionError") {
-		return fmt.Errorf("%w (the codelens server JAR needs a newer java; set CODELENS_JAVA_HOME to a java 21+ install or use --mode gradle — see log %s)", err, logPath)
+		return fmt.Errorf("%w (the codelens server JAR needs a newer java; set CODELENS_JAVA_HOME to a java %d+ install or use --mode gradle — see log %s)", err, settings.ServerJavaFloor, logPath)
 	}
 	return err
 }

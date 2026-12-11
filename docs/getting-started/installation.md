@@ -1,7 +1,7 @@
 # Installation
 
 codelens ships as two artifacts that travel together: the `codelens` CLI binary
-and the `codelens-server-all.jar` server. The server runs on a **JDK 21+**, which
+and the `codelens-server-all.jar` server. The server runs on a **JDK 25+**, which
 you provide.
 
 ## Homebrew (recommended)
@@ -15,27 +15,27 @@ This installs the `codelens` binary and the server JAR. The CLI finds the JAR
 automatically (it sits next to the binary — see
 [Server & JAR Discovery](../concepts/discovery.md)).
 
-## Provide a JDK 21+
+## Provide a JDK 25+
 
-The server needs a JDK 21 or newer at runtime. codelens auto-discovers JDKs from
+The server needs a JDK 25 or newer at runtime. codelens auto-discovers JDKs from
 **SDKMAN** and **Homebrew** and runs the server on the newest it finds in the
-supported range (21–25). Install one if you don't have it:
+supported range (25–27). Install one if you don't have it:
 
 === "SDKMAN"
 
     ```bash
     curl -s "https://get.sdkman.io" | bash
-    sdk install java 21.0.9-amzn
+    sdk install java 25.0.5.1.2-amzn
     ```
 
 === "Homebrew"
 
     ```bash
-    brew install openjdk@21
+    brew install openjdk@25
     ```
 
 If you prefer to point at a specific JDK, set `CODELENS_JAVA_HOME` (or
-`JAVA_HOME`) to a JDK 21+ home. See [JDK Resolution](../concepts/jdk-resolution.md)
+`JAVA_HOME`) to a JDK 25+ home. See [JDK Resolution](../concepts/jdk-resolution.md)
 for the full resolution order and the floor/ceiling rules.
 
 !!! note "Analyzing a target project may need its own JDK"

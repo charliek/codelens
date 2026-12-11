@@ -1,0 +1,14 @@
+{
+  "source": {
+    "content": "package com.example.orders.domain;\n\n/**\n * A sealed hierarchy whose permitted subtypes are nested records, so each is an\n * inner class (PaymentMethod$Card, ...) compiled from this one file.\n */\npublic sealed interface PaymentMethod permits PaymentMethod.Card, PaymentMethod.BankTransfer, PaymentMethod.Wallet {\n    record Card(String network, String last4) implements PaymentMethod {}\n\n    record BankTransfer(String iban) implements PaymentMethod {}\n\n    record Wallet(String provider, String account) implements PaymentMethod {}\n}\n",
+    "filePath": "{{PROJECT}}/src/main/java/com/example/orders/domain/PaymentMethod.java",
+    "format": "FULL",
+    "fqn": "com.example.orders.domain.PaymentMethod$Card",
+    "isDecompiled": false,
+    "language": "JAVA",
+    "lineCount": 14,
+    "mavenCoordinates": null,
+    "module": null,
+    "sourceOrigin": "PROJECT_SOURCE"
+  }
+}

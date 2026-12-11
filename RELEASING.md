@@ -30,7 +30,7 @@ That's it. Everything else is automatic.
      the tagged commit and blocks the release until it is green — refusing to
      publish code that didn't pass CI (modeled on charliek/strix).
    - **`release`**:
-     - Checks out, sets up JDK 21 + Gradle + Go
+     - Checks out, sets up JDK 25 + Gradle + Go
      - **Verifies `version.txt` and `.claude-plugin/plugin.json` both
        match the tag** (the safety net replacing the old `sync-version`
        job's contract; fails the release if either drifted)
@@ -138,7 +138,7 @@ workflow). Each block must print the expected repo name.
 | `release` job fails at `Verify version files match tag` | `version.txt` / `plugin.json` doesn't match the tag — `update-version.sh` didn't run, ran but the bump didn't land (silent sed no-op on a malformed plugin.json), or someone hand-edited one without the other | Re-bump locally with `./scripts/release/update-version.sh <ver>` (it grep-verifies both files), commit, push, cut a fresh patch tag. The buggy tag stays as an audit trail; don't force-update it. |
 | GoReleaser fails at `brews` with `Bad credentials` | `RELEASE_BOT_APP_ID` unset OR App not installed on `homebrew-tap` | Confirm via `sanity-check-app.yml`'s homebrew-tap block; install the App on the tap if missing |
 | `release` job fails at `Build server JAR` | Gradle build broken on tag SHA | Fix on a branch, merge, cut a fresh patch tag |
-| `brew install charliek/tap/codelens` works but no JDK available | User hasn't installed a JDK 21+ | See the formula's `caveats:` block for install hints (SDKMAN, Homebrew, JAVA_HOME) |
+| `brew install charliek/tap/codelens` works but no JDK available | User hasn't installed a JDK 25+ | See the formula's `caveats:` block for install hints (SDKMAN, Homebrew, JAVA_HOME) |
 | Claude Code installs old plugin version | `plugin.json` wasn't bumped before the tag (and the Verify step missed it, or was bypassed) | Bump manually with `scripts/release/update-version.sh <ver>` + commit + push to main, then redirect Claude Code users to reinstall |
 
 ## Break-glass recovery

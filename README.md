@@ -42,12 +42,12 @@ brew install codelens
 codelens version
 ```
 
-The server runs on a **JDK 21+**, which codelens auto-discovers from SDKMAN or
+The server runs on a **JDK 25+**, which codelens auto-discovers from SDKMAN or
 Homebrew. Install one if you don't have it:
 
 ```bash
-sdk install java 21.0.9-amzn   # SDKMAN
-# or: brew install openjdk@21
+sdk install java 25.0.5.1.2-amzn   # SDKMAN
+# or: brew install openjdk@25
 ```
 
 **Linux (apt)** — on Ubuntu/Pop!_OS 24.04+ (`amd64`, `arm64`):
@@ -61,7 +61,7 @@ echo 'deb [signed-by=/etc/apt/keyrings/apt-charliek.gpg] https://apt.stridelabs.
   sudo tee /etc/apt/sources.list.d/apt-charliek.list
 sudo apt update
 
-sudo apt install codelens openjdk-21-jre-headless
+sudo apt install codelens openjdk-25-jre-headless
 codelens version
 ```
 
@@ -101,7 +101,7 @@ echo "java=21.0.9-tem" > .sdkmanrc   # the JDK your project builds with
 
 > [!NOTE]
 > This is the **project's** JDK (used for its Gradle daemon), separate from the JDK
-> 21+ the codelens server runs on. Without a declared JDK, codelens stops with a clear
+> 25+ the codelens server runs on. Without a declared JDK, codelens stops with a clear
 > error. See [Target Project Setup](https://charliek.github.io/codelens/concepts/target-project/)
 > for the other accepted sources (`.java-version`, `gradle.properties`, mise).
 

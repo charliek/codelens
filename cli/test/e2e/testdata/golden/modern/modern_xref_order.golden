@@ -1,0 +1,341 @@
+{
+  "appliedFilter": {
+    "includeLibraries": false,
+    "kind": null,
+    "scopeImplementing": null
+  },
+  "countsByKind": {
+    "CALL_RECEIVER": 15,
+    "FIELD": 1,
+    "IMPLEMENTS": 1,
+    "PARAM": 8,
+    "RETURN": 10
+  },
+  "countsByPackage": {
+    "com.example.orders.repo": 11,
+    "com.example.orders.report": 13,
+    "com.example.orders.service": 11
+  },
+  "page": 0,
+  "pageSize": 50,
+  "references": [
+    {
+      "detail": "java.util.Map\u003cjava.lang.String, com.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.repo.InMemoryOrderRepository",
+      "fromSimpleName": "InMemoryOrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "FIELD",
+      "lineNumber": null,
+      "member": "orders"
+    },
+    {
+      "detail": "com.example.orders.domain.Order",
+      "fromFqn": "com.example.orders.repo.InMemoryOrderRepository",
+      "fromSimpleName": "InMemoryOrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "PARAM",
+      "lineNumber": null,
+      "member": "save"
+    },
+    {
+      "detail": "java.util.Optional\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.repo.InMemoryOrderRepository",
+      "fromSimpleName": "InMemoryOrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "findById"
+    },
+    {
+      "detail": "java.util.List\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.repo.InMemoryOrderRepository",
+      "fromSimpleName": "InMemoryOrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "findByStatus"
+    },
+    {
+      "detail": "com.example.orders.domain.Order",
+      "fromFqn": "com.example.orders.repo.InMemoryOrderRepository",
+      "fromSimpleName": "InMemoryOrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "save"
+    },
+    {
+      "detail": "status",
+      "fromFqn": "com.example.orders.repo.InMemoryOrderRepository",
+      "fromSimpleName": "InMemoryOrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 20,
+      "member": "lambda$findByStatus$0"
+    },
+    {
+      "detail": "id",
+      "fromFqn": "com.example.orders.repo.InMemoryOrderRepository",
+      "fromSimpleName": "InMemoryOrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 25,
+      "member": "save"
+    },
+    {
+      "detail": "com.example.orders.domain.Order",
+      "fromFqn": "com.example.orders.repo.OrderRepository",
+      "fromSimpleName": "OrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "PARAM",
+      "lineNumber": null,
+      "member": "save"
+    },
+    {
+      "detail": "java.util.Optional\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.repo.OrderRepository",
+      "fromSimpleName": "OrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "findById"
+    },
+    {
+      "detail": "java.util.List\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.repo.OrderRepository",
+      "fromSimpleName": "OrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "findByStatus"
+    },
+    {
+      "detail": "com.example.orders.domain.Order",
+      "fromFqn": "com.example.orders.repo.OrderRepository",
+      "fromSimpleName": "OrderRepository",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "save"
+    },
+    {
+      "detail": "java.util.List\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.report.ReportService",
+      "fromSimpleName": "ReportService",
+      "fromSource": "PROJECT",
+      "kind": "PARAM",
+      "lineNumber": null,
+      "member": "render"
+    },
+    {
+      "detail": "java.util.List\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.report.ReportsKt",
+      "fromSimpleName": "ReportsKt",
+      "fromSource": "PROJECT",
+      "kind": "PARAM",
+      "lineNumber": null,
+      "member": "grandTotal"
+    },
+    {
+      "detail": "java.util.List\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.report.ReportsKt",
+      "fromSimpleName": "ReportsKt",
+      "fromSource": "PROJECT",
+      "kind": "PARAM",
+      "lineNumber": null,
+      "member": "summarize"
+    },
+    {
+      "detail": "com.example.orders.domain.Order",
+      "fromFqn": "com.example.orders.report.ReportsKt",
+      "fromSimpleName": "ReportsKt",
+      "fromSource": "PROJECT",
+      "kind": "PARAM",
+      "lineNumber": null,
+      "member": "toRow"
+    },
+    {
+      "detail": "total",
+      "fromFqn": "com.example.orders.report.ReportsKt",
+      "fromSimpleName": "ReportsKt",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 27,
+      "member": "grandTotal"
+    },
+    {
+      "detail": "customerId",
+      "fromFqn": "com.example.orders.report.ReportsKt",
+      "fromSimpleName": "ReportsKt",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 23,
+      "member": "toRow"
+    },
+    {
+      "detail": "id",
+      "fromFqn": "com.example.orders.report.ReportsKt",
+      "fromSimpleName": "ReportsKt",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 23,
+      "member": "toRow"
+    },
+    {
+      "detail": "status",
+      "fromFqn": "com.example.orders.report.ReportsKt",
+      "fromSimpleName": "ReportsKt",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 23,
+      "member": "toRow"
+    },
+    {
+      "detail": "total",
+      "fromFqn": "com.example.orders.report.ReportsKt",
+      "fromSimpleName": "ReportsKt",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 23,
+      "member": "toRow"
+    },
+    {
+      "detail": null,
+      "fromFqn": "com.example.orders.report.ReportsKt$summarize$$inlined$groupingBy$1",
+      "fromSimpleName": "1",
+      "fromSource": "PROJECT",
+      "kind": "IMPLEMENTS",
+      "lineNumber": null,
+      "member": null
+    },
+    {
+      "detail": "com.example.orders.domain.Order",
+      "fromFqn": "com.example.orders.report.ReportsKt$summarize$$inlined$groupingBy$1",
+      "fromSimpleName": "1",
+      "fromSource": "PROJECT",
+      "kind": "PARAM",
+      "lineNumber": null,
+      "member": "keyOf"
+    },
+    {
+      "detail": "java.util.Iterator\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.report.ReportsKt$summarize$$inlined$groupingBy$1",
+      "fromSimpleName": "1",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "sourceIterator"
+    },
+    {
+      "detail": "status",
+      "fromFqn": "com.example.orders.report.ReportsKt$summarize$$inlined$groupingBy$1",
+      "fromSimpleName": "1",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 4136,
+      "member": "keyOf"
+    },
+    {
+      "detail": "java.util.concurrent.Future\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "PARAM",
+      "lineNumber": null,
+      "member": "await"
+    },
+    {
+      "detail": "com.example.orders.domain.Order",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "await"
+    },
+    {
+      "detail": "com.example.orders.domain.Order",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "pay"
+    },
+    {
+      "detail": "java.util.List\u003ccom.example.orders.domain.Order\u003e",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "RETURN",
+      "lineNumber": null,
+      "member": "payAllPending"
+    },
+    {
+      "detail": "id",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 43,
+      "member": "lambda$payAllPending$2"
+    },
+    {
+      "detail": "id",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 32,
+      "member": "pay"
+    },
+    {
+      "detail": "payment",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 32,
+      "member": "pay"
+    },
+    {
+      "detail": "payment",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 32,
+      "member": "pay"
+    },
+    {
+      "detail": "total",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 32,
+      "member": "pay"
+    },
+    {
+      "detail": "total",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 32,
+      "member": "pay"
+    },
+    {
+      "detail": "withStatus",
+      "fromFqn": "com.example.orders.service.OrderService",
+      "fromSimpleName": "OrderService",
+      "fromSource": "PROJECT",
+      "kind": "CALL_RECEIVER",
+      "lineNumber": 34,
+      "member": "pay"
+    }
+  ],
+  "totalCount": 35,
+  "totalPages": 1,
+  "typeFqn": "com.example.orders.domain.Order"
+}

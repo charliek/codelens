@@ -1,7 +1,7 @@
 # Quick Start
 
 This walks through analyzing a JVM project end to end. It assumes codelens is
-[installed](installation.md) and a JDK 21+ is available.
+[installed](installation.md) and a JDK 25+ is available.
 
 ## 1. Build the target project
 

@@ -15,11 +15,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
           distribution: 'corretto'
-          java-version: '21'
+          java-version: '25'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -60,7 +60,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: '1.24'
+          go-version: '1.27'
 
       - name: Generate embedded version
         working-directory: cli
@@ -77,7 +77,7 @@ jobs:
       - name: Lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.10.1
+          version: v2.16.0
           working-directory: cli
 
   e2e:
@@ -89,11 +89,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25 (+ 21 for the fixtures' toolchains)
         uses: actions/setup-java@v5
         with:
           distribution: 'corretto'
-          java-version: '21'
+          # The fixtures are Java 21 targets (jvmToolchain(21)); setup-java registers
+          # every version in ~/.m2/toolchains.xml, which Gradle auto-detects. The
+          # last version listed (25) becomes JAVA_HOME and runs the server.
+          java-version: |
+            21
+            25
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -101,7 +106,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: '1.24'
+          go-version: '1.27'
 
       - name: Build server JAR
         run: ./gradlew :server:app:shadowJar
@@ -161,11 +166,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
           distribution: corretto
-          java-version: '21'
+          java-version: '25'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -173,7 +178,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: '1.24'
+          go-version: '1.27'
 
       - name: Build server JAR
         run: ./gradlew :server:app:shadowJar

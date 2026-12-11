@@ -1,0 +1,113 @@
+{
+  "fqn": "com.example.orders.service.PaymentService",
+  "methods": [
+    {
+      "calls": [
+        {
+          "constantArgs": [],
+          "descriptor": "(Ljava/lang/Object;)Ljava/lang/Object;",
+          "isInterface": false,
+          "lineNumber": 11,
+          "methodName": "requireNonNull",
+          "ownerType": "java.util.Objects"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "(Ljava/lang/String;Ljava/lang/Throwable;)V",
+          "isInterface": false,
+          "lineNumber": 11,
+          "methodName": "\u003cinit\u003e",
+          "ownerType": "java.lang.MatchException"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/lang/String;",
+          "isInterface": false,
+          "lineNumber": 12,
+          "methodName": "network",
+          "ownerType": "com.example.orders.domain.PaymentMethod$Card"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/lang/String;",
+          "isInterface": false,
+          "lineNumber": 12,
+          "methodName": "last4",
+          "ownerType": "com.example.orders.domain.PaymentMethod$Card"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/lang/String;",
+          "isInterface": false,
+          "lineNumber": 13,
+          "methodName": "iban",
+          "ownerType": "com.example.orders.domain.PaymentMethod$BankTransfer"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/lang/String;",
+          "isInterface": false,
+          "lineNumber": 14,
+          "methodName": "provider",
+          "ownerType": "com.example.orders.domain.PaymentMethod$Wallet"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/lang/String;",
+          "isInterface": false,
+          "lineNumber": 14,
+          "methodName": "account",
+          "ownerType": "com.example.orders.domain.PaymentMethod$Wallet"
+        },
+        {
+          "constantArgs": [
+            {
+              "kind": "STRING",
+              "value": "internal"
+            }
+          ],
+          "descriptor": "(Ljava/lang/Object;)Z",
+          "isInterface": false,
+          "lineNumber": 14,
+          "methodName": "equals",
+          "ownerType": "java.lang.String"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/lang/String;",
+          "isInterface": false,
+          "lineNumber": 15,
+          "methodName": "provider",
+          "ownerType": "com.example.orders.domain.PaymentMethod$Wallet"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/lang/String;",
+          "isInterface": false,
+          "lineNumber": 15,
+          "methodName": "account",
+          "ownerType": "com.example.orders.domain.PaymentMethod$Wallet"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "()Ljava/lang/String;",
+          "isInterface": false,
+          "lineNumber": 15,
+          "methodName": "toString",
+          "ownerType": "java.lang.Throwable"
+        },
+        {
+          "constantArgs": [],
+          "descriptor": "(Ljava/lang/String;Ljava/lang/Throwable;)V",
+          "isInterface": false,
+          "lineNumber": 15,
+          "methodName": "\u003cinit\u003e",
+          "ownerType": "java.lang.MatchException"
+        }
+      ],
+      "descriptor": "(Lcom/example/orders/domain/PaymentMethod;)Ljava/lang/String;",
+      "methodName": "describe"
+    }
+  ],
+  "totalCalls": 12
+}

@@ -86,7 +86,7 @@ codelens uses two JDKs independently — see
 for the full design.
 
 - **Server JVM** runs `codelens-server-all.jar`. Auto-discovered: the newest
-  installed JDK with major in `[21, 25]` across SDKMAN, mise, Homebrew, and
+  installed JDK with major in `[25, 27]` across SDKMAN, mise, Homebrew, and
   the system JavaVMs / jvm dirs. Override with `CODELENS_JAVA_HOME`.
 - **Project JVM** runs the target project's Gradle daemon. **Must be
   declared** by the project (or pass `--project-java` to bypass).

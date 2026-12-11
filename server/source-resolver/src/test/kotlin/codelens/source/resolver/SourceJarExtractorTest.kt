@@ -152,6 +152,88 @@ class SourceJarExtractorTest {
         assertEquals(sourceContent, result)
     }
 
+    @Test
+    fun `extractSource finds Kotlin Multiplatform source under a source-set prefix`() {
+        val sourceContent = "class NettyApplicationEngine"
+        val jar =
+            createTestJar(
+                "jvmMain/io/ktor/server/netty/NettyApplicationEngine.kt" to sourceContent,
+            )
+
+        val result = extractor.extractSource(jar, "io.ktor.server.netty.NettyApplicationEngine")
+
+        assertEquals(sourceContent, result)
+    }
+
+    @Test
+    fun `extractSource prefers a JVM source set over a common one`() {
+        val jar =
+            createTestJar(
+                "commonMain/com/example/Thing.kt" to "common",
+                "jvmMain/com/example/Thing.kt" to "jvm",
+            )
+
+        assertEquals("jvm", extractor.extractSource(jar, "com.example.Thing"))
+    }
+
+    @Test
+    fun `extractSource uses the SourceFile name when it differs from the class`() {
+        val sourceContent = "class EmbeddedServer"
+        val jar =
+            createTestJar(
+                "jvmMain/io/ktor/server/engine/EmbeddedServerJvm.kt" to sourceContent,
+            )
+
+        assertNull(extractor.extractSource(jar, "io.ktor.server.engine.EmbeddedServer"))
+        assertEquals(
+            sourceContent,
+            extractor.extractSource(jar, "io.ktor.server.engine.EmbeddedServer", "EmbeddedServerJvm.kt"),
+        )
+    }
+
+    @Test
+    fun `extractSource prefers the SourceFile over a same-named expect declaration`() {
+        val jar =
+            createTestJar(
+                "commonMain/io/ktor/server/engine/EmbeddedServer.kt" to "expect class EmbeddedServer",
+                "jvmMain/io/ktor/server/engine/EmbeddedServerJvm.kt" to "actual class EmbeddedServer",
+            )
+
+        assertEquals(
+            "actual class EmbeddedServer",
+            extractor.extractSource(jar, "io.ktor.server.engine.EmbeddedServer", "EmbeddedServerJvm.kt"),
+        )
+    }
+
+    @Test
+    fun `extractSource resolves a Kotlin file facade through its SourceFile name`() {
+        val sourceContent = "fun helper() = 1"
+        val jar = createTestJar("com/example/Helpers.kt" to sourceContent)
+
+        assertEquals(sourceContent, extractor.extractSource(jar, "com.example.HelpersKt", "Helpers.kt"))
+    }
+
+    @Test
+    fun `extractSource finds a file in a JAR without package directories by its package line`() {
+        val sourceContent = "package kotlinx.cli\n\nclass ArgParser"
+        val jar =
+            createTestJar(
+                "commonMain/ArgParser.kt" to sourceContent,
+                "commonMain/Other.kt" to "package kotlinx.cli\n",
+            )
+
+        assertEquals(sourceContent, extractor.extractSource(jar, "kotlinx.cli.ArgParser", "ArgParser.kt"))
+        // Same file name but a different package line: not a match.
+        assertNull(extractor.extractSource(jar, "com.example.ArgParser", "ArgParser.kt"))
+    }
+
+    @Test
+    fun `extractSource does not match a same-named file in another package`() {
+        val jar = createTestJar("jvmMain/com/other/Thing.kt" to "wrong")
+
+        assertNull(extractor.extractSource(jar, "com.example.Thing"))
+    }
+
     // ========== listSourceFiles Tests ==========
 
     @Test

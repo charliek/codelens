@@ -1,0 +1,14 @@
+{
+  "source": {
+    "content": "// Several declarations in one file: the top-level functions compile to the\n// ReportsKt facade class, and ReportRow / ReportDefaults are separate classes,\n// yet all of them come from Reports.kt.\npackage com.example.orders.report\n\nimport com.example.orders.domain.Money\nimport com.example.orders.domain.Order\nimport com.example.orders.domain.OrderStatus\n\ndata class ReportRow(\n    val orderId: String,\n    val customerId: String,\n    val total: Money,\n    val status: OrderStatus,\n)\n\nobject ReportDefaults {\n    const val CURRENCY = \"USD\"\n    val terminalStatuses: Set\u003cOrderStatus\u003e = OrderStatus.entries.filter { it.isTerminal }.toSet()\n}\n\n/** An extension function: a static method on ReportsKt taking the Order receiver. */\nfun Order.toRow(): ReportRow = ReportRow(id(), customerId(), total(), status())\n\nfun summarize(orders: List\u003cOrder\u003e): Map\u003cOrderStatus, Int\u003e = orders.groupingBy { it.status() }.eachCount()\n\nfun grandTotal(orders: List\u003cOrder\u003e): Money = orders.map { it.total() }.fold(Money.ZERO_USD, Money::plus)\n",
+    "filePath": "{{PROJECT}}/src/main/kotlin/com/example/orders/report/Reports.kt",
+    "format": "FULL",
+    "fqn": "com.example.orders.report.ReportsKt",
+    "isDecompiled": false,
+    "language": "KOTLIN",
+    "lineCount": 28,
+    "mavenCoordinates": null,
+    "module": null,
+    "sourceOrigin": "PROJECT_SOURCE"
+  }
+}

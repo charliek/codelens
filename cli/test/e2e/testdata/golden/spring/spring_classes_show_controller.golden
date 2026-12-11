@@ -130,16 +130,16 @@
         "annotations": [],
         "isFinal": true,
         "isStatic": false,
-        "name": "productService",
-        "type": "com.example.shop.service.ProductService",
+        "name": "productMapper",
+        "type": "com.example.shop.web.mapper.ProductMapper",
         "visibility": "PRIVATE"
       },
       {
         "annotations": [],
         "isFinal": true,
         "isStatic": false,
-        "name": "productMapper",
-        "type": "com.example.shop.web.mapper.ProductMapper",
+        "name": "productService",
+        "type": "com.example.shop.service.ProductService",
         "visibility": "PRIVATE"
       }
     ],
@@ -178,6 +178,10 @@
             "type": "org.springframework.aot.hint.annotation.Reflective"
           },
           {
+            "parameters": {},
+            "type": "org.springframework.web.bind.annotation.Mapping"
+          },
+          {
             "parameters": {
               "consumes": {
                 "items": [],
@@ -208,11 +212,7 @@
                 "kind": "ARRAY"
               }
             },
-            "type": "org.springframework.web.bind.annotation.GetMapping"
-          },
-          {
-            "parameters": {},
-            "type": "org.springframework.web.bind.annotation.Mapping"
+            "type": "org.springframework.web.bind.annotation.PostMapping"
           },
           {
             "parameters": {
@@ -229,7 +229,7 @@
                   {
                     "enumType": "org.springframework.web.bind.annotation.RequestMethod",
                     "kind": "ENUM",
-                    "value": "GET"
+                    "value": "POST"
                   }
                 ],
                 "kind": "ARRAY"
@@ -258,14 +258,34 @@
             "type": "org.springframework.web.bind.annotation.RequestMapping"
           }
         ],
-        "descriptor": "()Ljava/util/List;",
+        "descriptor": "(Lcom/example/shop/dto/ProductDto;)Lcom/example/shop/model/Product;",
         "isAbstract": false,
         "isFinal": false,
         "isStatic": false,
         "isSynthetic": false,
-        "name": "list",
-        "parameters": [],
-        "returnType": "java.util.List\u003ccom.example.shop.model.Product\u003e",
+        "name": "create",
+        "parameters": [
+          {
+            "annotations": [
+              {
+                "parameters": {},
+                "type": "jakarta.validation.Valid"
+              },
+              {
+                "parameters": {
+                  "required": {
+                    "kind": "BOOLEAN",
+                    "value": "true"
+                  }
+                },
+                "type": "org.springframework.web.bind.annotation.RequestBody"
+              }
+            ],
+            "name": "arg0",
+            "type": "@jakarta.validation.Valid com.example.shop.dto.ProductDto"
+          }
+        ],
+        "returnType": "com.example.shop.model.Product",
         "visibility": "PUBLIC"
       },
       {
@@ -439,142 +459,6 @@
             "type": "org.springframework.aot.hint.annotation.Reflective"
           },
           {
-            "parameters": {},
-            "type": "org.springframework.web.bind.annotation.Mapping"
-          },
-          {
-            "parameters": {
-              "consumes": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "headers": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "name": {
-                "kind": "STRING",
-                "value": ""
-              },
-              "params": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "path": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "produces": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "value": {
-                "items": [],
-                "kind": "ARRAY"
-              }
-            },
-            "type": "org.springframework.web.bind.annotation.PostMapping"
-          },
-          {
-            "parameters": {
-              "consumes": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "headers": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "method": {
-                "items": [
-                  {
-                    "enumType": "org.springframework.web.bind.annotation.RequestMethod",
-                    "kind": "ENUM",
-                    "value": "POST"
-                  }
-                ],
-                "kind": "ARRAY"
-              },
-              "name": {
-                "kind": "STRING",
-                "value": ""
-              },
-              "params": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "path": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "produces": {
-                "items": [],
-                "kind": "ARRAY"
-              },
-              "value": {
-                "items": [],
-                "kind": "ARRAY"
-              }
-            },
-            "type": "org.springframework.web.bind.annotation.RequestMapping"
-          }
-        ],
-        "descriptor": "(Lcom/example/shop/dto/ProductDto;)Lcom/example/shop/model/Product;",
-        "isAbstract": false,
-        "isFinal": false,
-        "isStatic": false,
-        "isSynthetic": false,
-        "name": "create",
-        "parameters": [
-          {
-            "annotations": [
-              {
-                "parameters": {},
-                "type": "jakarta.validation.Valid"
-              },
-              {
-                "parameters": {
-                  "required": {
-                    "kind": "BOOLEAN",
-                    "value": "true"
-                  }
-                },
-                "type": "org.springframework.web.bind.annotation.RequestBody"
-              }
-            ],
-            "name": "arg0",
-            "type": "@jakarta.validation.Valid com.example.shop.dto.ProductDto"
-          }
-        ],
-        "returnType": "com.example.shop.model.Product",
-        "visibility": "PUBLIC"
-      },
-      {
-        "annotations": [
-          {
-            "parameters": {
-              "processors": {
-                "items": [
-                  {
-                    "kind": "CLASS",
-                    "value": "org.springframework.aot.hint.annotation.SimpleReflectiveProcessor"
-                  }
-                ],
-                "kind": "ARRAY"
-              },
-              "value": {
-                "items": [
-                  {
-                    "kind": "CLASS",
-                    "value": "org.springframework.web.bind.annotation.ControllerMappingReflectiveProcessor"
-                  }
-                ],
-                "kind": "ARRAY"
-              }
-            },
-            "type": "org.springframework.aot.hint.annotation.Reflective"
-          },
-          {
             "parameters": {
               "value": {
                 "kind": "STRING",
@@ -697,6 +581,122 @@
           }
         ],
         "returnType": "com.example.shop.model.Product",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [
+          {
+            "parameters": {
+              "processors": {
+                "items": [
+                  {
+                    "kind": "CLASS",
+                    "value": "org.springframework.aot.hint.annotation.SimpleReflectiveProcessor"
+                  }
+                ],
+                "kind": "ARRAY"
+              },
+              "value": {
+                "items": [
+                  {
+                    "kind": "CLASS",
+                    "value": "org.springframework.web.bind.annotation.ControllerMappingReflectiveProcessor"
+                  }
+                ],
+                "kind": "ARRAY"
+              }
+            },
+            "type": "org.springframework.aot.hint.annotation.Reflective"
+          },
+          {
+            "parameters": {
+              "consumes": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "headers": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "name": {
+                "kind": "STRING",
+                "value": ""
+              },
+              "params": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "path": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "produces": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "value": {
+                "items": [],
+                "kind": "ARRAY"
+              }
+            },
+            "type": "org.springframework.web.bind.annotation.GetMapping"
+          },
+          {
+            "parameters": {},
+            "type": "org.springframework.web.bind.annotation.Mapping"
+          },
+          {
+            "parameters": {
+              "consumes": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "headers": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "method": {
+                "items": [
+                  {
+                    "enumType": "org.springframework.web.bind.annotation.RequestMethod",
+                    "kind": "ENUM",
+                    "value": "GET"
+                  }
+                ],
+                "kind": "ARRAY"
+              },
+              "name": {
+                "kind": "STRING",
+                "value": ""
+              },
+              "params": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "path": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "produces": {
+                "items": [],
+                "kind": "ARRAY"
+              },
+              "value": {
+                "items": [],
+                "kind": "ARRAY"
+              }
+            },
+            "type": "org.springframework.web.bind.annotation.RequestMapping"
+          }
+        ],
+        "descriptor": "()Ljava/util/List;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "list",
+        "parameters": [],
+        "returnType": "java.util.List\u003ccom.example.shop.model.Product\u003e",
         "visibility": "PUBLIC"
       }
     ],

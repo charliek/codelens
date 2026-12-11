@@ -5,6 +5,7 @@ import org.benf.cfr.reader.api.OutputSinkFactory
 import org.benf.cfr.reader.api.SinkReturns
 import org.slf4j.LoggerFactory
 import java.io.File
+import java.util.regex.Pattern
 
 /**
  * Wrapper for the CFR (Class File Reader) decompiler.
@@ -34,43 +35,70 @@ class Decompiler {
             val output = StringBuilder()
             var decompilationError: String? = null
 
+            // CFR delivers each sink in the first SinkClass we list that it supports.
+            // Asking for STRING but only accepting SinkReturns.Decompiled (as this
+            // once did) silently drops every result, so accept both shapes.
             val outputSink =
                 object : OutputSinkFactory {
                     override fun getSupportedSinks(
                         sinkType: OutputSinkFactory.SinkType,
                         collection: Collection<OutputSinkFactory.SinkClass>,
-                    ): List<OutputSinkFactory.SinkClass> = listOf(OutputSinkFactory.SinkClass.STRING)
+                    ): List<OutputSinkFactory.SinkClass> =
+                        when (sinkType) {
+                            OutputSinkFactory.SinkType.JAVA -> {
+                                listOf(OutputSinkFactory.SinkClass.DECOMPILED, OutputSinkFactory.SinkClass.STRING)
+                            }
+
+                            OutputSinkFactory.SinkType.EXCEPTION -> {
+                                listOf(OutputSinkFactory.SinkClass.EXCEPTION_MESSAGE, OutputSinkFactory.SinkClass.STRING)
+                            }
+
+                            else -> {
+                                listOf(OutputSinkFactory.SinkClass.STRING)
+                            }
+                        }
 
                     override fun <T> getSink(
                         sinkType: OutputSinkFactory.SinkType,
                         sinkClass: OutputSinkFactory.SinkClass,
-                    ): OutputSinkFactory.Sink<T> {
-                        @Suppress("UNCHECKED_CAST")
-                        return when (sinkType) {
-                            OutputSinkFactory.SinkType.JAVA ->
+                    ): OutputSinkFactory.Sink<T> =
+                        when (sinkType) {
+                            OutputSinkFactory.SinkType.JAVA -> {
                                 OutputSinkFactory.Sink { source: T ->
-                                    if (source is SinkReturns.Decompiled) {
-                                        output.append(source.java)
+                                    when (source) {
+                                        is SinkReturns.Decompiled -> output.append(source.java)
+                                        is String -> output.append(source)
                                     }
                                 }
-                            OutputSinkFactory.SinkType.EXCEPTION ->
+                            }
+
+                            OutputSinkFactory.SinkType.EXCEPTION -> {
                                 OutputSinkFactory.Sink { source: T ->
-                                    if (source is SinkReturns.ExceptionMessage) {
-                                        decompilationError = source.message
-                                        logger.warn("Decompilation warning for {}: {}", className, source.message)
-                                    }
+                                    val message =
+                                        when (source) {
+                                            is SinkReturns.ExceptionMessage -> source.message
+                                            else -> source?.toString()
+                                        }
+                                    decompilationError = message
+                                    logger.warn("Decompilation warning for {}: {}", className, message)
                                 }
-                            else -> OutputSinkFactory.Sink { }
-                        } as OutputSinkFactory.Sink<T>
-                    }
+                            }
+
+                            else -> {
+                                OutputSinkFactory.Sink { }
+                            }
+                        }
                 }
 
-            // Convert class name to internal format for CFR
-            val internalClassName = className.replace('.', '/')
+            // CFR's jarfilter is a regex matched (find, not full match) against
+            // the *dotted* class name, so a slash-separated internal name never
+            // matches and an unanchored one also picks up e.g. `FooKt`. Inner
+            // classes are emitted inside their outer class, so filter on that.
+            val outerClassName = className.substringBefore('$')
 
             val options =
                 mapOf(
-                    "jarfilter" to internalClassName,
+                    "jarfilter" to "^" + Pattern.quote(outerClassName) + "$",
                     "showversion" to "false",
                     "silent" to "true",
                     "comments" to "false",

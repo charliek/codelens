@@ -8,12 +8,12 @@ cross-references, dependencies, and source.
 
 You need these on your machine:
 
-- **JDK 21+** (the repo pins `java=21.0.9-amzn` via `.sdkmanrc`). SDKMAN is
-  recommended; if you have it, `sdk env` in the repo root picks the right JDK
-  automatically. Otherwise install any JDK 21 distribution and point
-  `JAVA_HOME` at it.
-- **[mise](https://mise.jdx.dev/)** to manage the Go + golangci-lint
-  versions (`go = "1.24"`, `golangci-lint = "2.10.1"` — see `.mise.toml`).
+- **JDK 25** (the repo pins Corretto 25: `java = "corretto-25"` in `.mise.toml`
+  and `java=25.0.5.1.2-amzn` in `.sdkmanrc`). With mise, `mise install` in the
+  repo root provides it; with SDKMAN, `sdk env` does. Otherwise install any
+  JDK 25 distribution and point `JAVA_HOME` at it.
+- **[mise](https://mise.jdx.dev/)** to manage the JDK, Go, golangci-lint and
+  Python versions (`go = "1.27"`, `golangci-lint = "2.16.0"` — see `.mise.toml`).
   After installing mise, run `mise install` in the repo root.
 
 Gradle is included via the wrapper (`./gradlew`); no separate install is

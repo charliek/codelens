@@ -1,0 +1,204 @@
+{
+  "methods": [
+    {
+      "classFqn": "com.example.orders.report.ReportService",
+      "classSimpleName": "ReportService",
+      "classSource": "PROJECT",
+      "method": {
+        "annotations": [
+          {
+            "parameters": {
+              "action": {
+                "kind": "STRING",
+                "value": "report"
+              },
+              "sensitive": {
+                "kind": "BOOLEAN",
+                "value": "false"
+              }
+            },
+            "type": "com.example.orders.audit.Audited"
+          },
+          {
+            "parameters": {
+              "value": {
+                "kind": "STRING",
+                "value": ""
+              }
+            },
+            "type": "org.jetbrains.annotations.NotNull"
+          }
+        ],
+        "descriptor": "(Ljava/util/List;Lcom/example/orders/report/ReportFormat;)Ljava/lang/String;",
+        "isAbstract": false,
+        "isFinal": true,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "render",
+        "parameters": [
+          {
+            "annotations": [
+              {
+                "parameters": {
+                  "value": {
+                    "kind": "STRING",
+                    "value": ""
+                  }
+                },
+                "type": "org.jetbrains.annotations.NotNull"
+              }
+            ],
+            "name": "arg0",
+            "type": "java.util.List\u003ccom.example.orders.domain.Order\u003e"
+          },
+          {
+            "annotations": [
+              {
+                "parameters": {
+                  "value": {
+                    "kind": "STRING",
+                    "value": ""
+                  }
+                },
+                "type": "org.jetbrains.annotations.NotNull"
+              }
+            ],
+            "name": "arg1",
+            "type": "com.example.orders.report.ReportFormat"
+          }
+        ],
+        "returnType": "java.lang.String",
+        "visibility": "PUBLIC"
+      }
+    },
+    {
+      "classFqn": "com.example.orders.service.OrderService",
+      "classSimpleName": "OrderService",
+      "classSource": "PROJECT",
+      "method": {
+        "annotations": [
+          {
+            "parameters": {
+              "action": {
+                "kind": "STRING",
+                "value": "command"
+              },
+              "sensitive": {
+                "kind": "BOOLEAN",
+                "value": "false"
+              }
+            },
+            "type": "com.example.orders.audit.Audited"
+          },
+          {
+            "parameters": {
+              "value": {
+                "kind": "STRING",
+                "value": "pay"
+              }
+            },
+            "type": "com.example.orders.audit.Command"
+          }
+        ],
+        "descriptor": "(Ljava/lang/String;)Lcom/example/orders/domain/Order;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "pay",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "java.lang.String"
+          }
+        ],
+        "returnType": "com.example.orders.domain.Order",
+        "visibility": "PUBLIC"
+      }
+    },
+    {
+      "classFqn": "com.example.orders.service.OrderService",
+      "classSimpleName": "OrderService",
+      "classSource": "PROJECT",
+      "method": {
+        "annotations": [
+          {
+            "parameters": {
+              "action": {
+                "kind": "STRING",
+                "value": "bulk-pay"
+              },
+              "sensitive": {
+                "kind": "BOOLEAN",
+                "value": "false"
+              }
+            },
+            "type": "com.example.orders.audit.Audited"
+          }
+        ],
+        "descriptor": "(Ljava/lang/String;)Ljava/util/List;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "payAllPending",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "java.lang.String"
+          }
+        ],
+        "returnType": "java.util.List\u003ccom.example.orders.domain.Order\u003e",
+        "visibility": "PUBLIC"
+      }
+    },
+    {
+      "classFqn": "com.example.orders.service.PaymentService",
+      "classSimpleName": "PaymentService",
+      "classSource": "PROJECT",
+      "method": {
+        "annotations": [
+          {
+            "parameters": {
+              "action": {
+                "kind": "STRING",
+                "value": "charge"
+              },
+              "sensitive": {
+                "kind": "BOOLEAN",
+                "value": "true"
+              }
+            },
+            "type": "com.example.orders.audit.Audited"
+          }
+        ],
+        "descriptor": "(Lcom/example/orders/domain/PaymentMethod;Lcom/example/orders/domain/Money;)Lcom/example/orders/domain/Money;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "fee",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "com.example.orders.domain.PaymentMethod"
+          },
+          {
+            "annotations": [],
+            "name": "arg1",
+            "type": "com.example.orders.domain.Money"
+          }
+        ],
+        "returnType": "com.example.orders.domain.Money",
+        "visibility": "PUBLIC"
+      }
+    }
+  ],
+  "page": 0,
+  "pageSize": 50,
+  "totalCount": 4,
+  "totalPages": 1
+}

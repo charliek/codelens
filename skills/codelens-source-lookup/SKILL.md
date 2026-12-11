@@ -109,6 +109,14 @@ CodeLens resolves source in this order:
 3. **JDK source** - From `src.zip` or JDK modules
 4. **Decompilation** - Fallback when source unavailable
 
+Kotlin classes that aren't named after their file resolve to the file they
+were compiled from (the bytecode's `SourceFile` attribute): a facade such as
+`com.example.ApplicationKt` returns `Application.kt`, and a class declared
+alongside others returns the shared file. The same applies to library source
+JARs, including Kotlin Multiplatform ones whose sources sit under
+`jvmMain/` / `commonMain/` — the JVM (`actual`) file is preferred over the
+`expect` declaration.
+
 The server endpoint accepts query parameters to disable decompilation
 fallback or force a fresh source-JAR download, but those toggles are not
 yet exposed on the CLI. They are queued alongside the format/visibility
