@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.1.0
 
 Breaking:
-- **The server now requires JDK 25 or newer** (it was 21). The server JAR is
+- **The server now requires JDK 25 or newer** (it was 21; #60). The server JAR is
   Java 25 bytecode, the CLI's server-JDK search range is now 25–27 (was
   21–25), and the Homebrew caveats / deb description name JDK 25. Target
   projects are unaffected: they can still build with any JDK they declare.
@@ -50,6 +50,9 @@ Fixes:
   version it runs on at startup.
 
 Dependencies:
+- Security: cleared the Netty and logback advisories (1 critical, 15 high) that
+  Ktor 3.0.2 shipped with, first by pinning Netty 4.1.142 and logback 1.5.38
+  (#59), then by the Ktor upgrade below, which brings patched Netty itself.
 - Kotlin 2.5.0, Ktor 3.6.2 (Netty 4.2.20 — the separate Netty pin is gone),
   kotlinx-serialization 1.13.0, logback 1.6.8, ClassGraph 6.0.3, ASM 9.11.1
   (reads class-file version 69), okhttp 5.5.1, Gradle Tooling API 9.9.4,
@@ -72,6 +75,13 @@ Testing:
 - The e2e suite now fails, instead of silently skipping, when a fixture doesn't
   compile. Fixtures apply the Foojay toolchain resolver and pin their JDK, so
   goldens no longer depend on which JDK happens to run Gradle.
+
+Release process:
+- The release workflow's new `ci-gate` job blocks publishing until the
+  `ci-success` aggregate check is green on the tagged commit, and `ci-success`
+  now includes the package snapshot validation, so a broken `.deb` (or Arch)
+  config can't ship. `main`'s ruleset requires `ci-success`. GoReleaser is
+  pinned to `~> v2` (#55).
 
 Documentation:
 - Migrated the docs site from Material for MkDocs to
