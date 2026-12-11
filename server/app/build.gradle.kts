@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":server:gradle-resolver"))
     implementation(project(":server:source-resolver"))
 
+    implementation(platform(libs.netty.bom))
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.content.negotiation)
