@@ -36,26 +36,30 @@ class MavenCentralClient(
             httpClient.newCall(request).execute().use { response ->
                 when {
                     response.isSuccessful -> {
-                        val bytes = response.body?.bytes()
+                        val bytes = response.body.bytes()
                         when {
-                            bytes == null || bytes.isEmpty() -> {
+                            bytes.isEmpty() -> {
                                 logger.warn("Empty response body for {}", coords.toGradleNotation())
                                 Result.failure(SourceJarNotFoundException(coords, "Empty response body"))
                             }
+
                             !isValidZipFile(bytes) -> {
                                 logger.warn("Downloaded content is not a valid JAR/ZIP for {}", coords.toGradleNotation())
                                 Result.failure(SourceJarDownloadException(coords, "Invalid JAR file format"))
                             }
+
                             else -> {
                                 logger.info("Downloaded {} bytes for {}", bytes.size, coords.toGradleNotation())
                                 Result.success(bytes)
                             }
                         }
                     }
+
                     response.code == 404 -> {
                         logger.info("Source JAR not found: {}", coords.toGradleNotation())
                         Result.failure(SourceJarNotFoundException(coords, "Not found (404)"))
                     }
+
                     else -> {
                         val message = "HTTP ${response.code}: ${response.message}"
                         logger.warn("Failed to download {}: {}", coords.toGradleNotation(), message)

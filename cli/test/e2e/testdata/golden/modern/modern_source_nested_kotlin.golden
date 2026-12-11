@@ -1,0 +1,14 @@
+{
+  "source": {
+    "content": "package com.example.orders.report\n\nimport com.example.orders.audit.Audited\nimport com.example.orders.domain.Order\nimport com.example.orders.repo.OrderRepository\n\nsealed class ReportFormat {\n    data object Csv : ReportFormat()\n\n    data class Table(\n        val width: Int,\n    ) : ReportFormat()\n}\n\nclass ReportService(\n    private val repository: OrderRepository,\n) {\n    @Audited(action = \"report\")\n    fun render(\n        orders: List\u003cOrder\u003e,\n        format: ReportFormat,\n    ): String {\n        val rows = orders.map { it.toRow() }\n        return when (format) {\n            ReportFormat.Csv -\u003e rows.joinToString(\"\\n\") { \"${it.orderId},${it.customerId},${it.total.amount()}\" }\n            is ReportFormat.Table -\u003e rows.joinToString(\"\\n\") { it.orderId.padEnd(format.width) + it.total }\n        }\n    }\n\n    fun lookup(id: String): ReportRow? = repository.findById(id).map { it.toRow() }.orElse(null)\n\n    companion object {\n        fun csv(): ReportFormat = ReportFormat.Csv\n    }\n}\n",
+    "filePath": "{{PROJECT}}/src/main/kotlin/com/example/orders/report/ReportService.kt",
+    "format": "FULL",
+    "fqn": "com.example.orders.report.ReportFormat$Csv",
+    "isDecompiled": false,
+    "language": "KOTLIN",
+    "lineCount": 36,
+    "mavenCoordinates": null,
+    "module": null,
+    "sourceOrigin": "PROJECT_SOURCE"
+  }
+}

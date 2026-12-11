@@ -55,6 +55,12 @@ internal class ServerHandle(
 
 fun main(args: Array<String>) {
     val config = parseArgs(args)
+    logger.info(
+        "Running on Java {} ({}, {})",
+        Runtime.version(),
+        System.getProperty("java.vendor"),
+        System.getProperty("java.home"),
+    )
 
     // Validate project path
     val projectDir = File(config.projectPath)

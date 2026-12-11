@@ -264,6 +264,11 @@ func (s *Service) buildCommand(opts StartOptions, mode state.ServerMode, port in
 			return nil, errors.New("server JAR not found (set CODELENS_SERVER_JAR, build with ./gradlew :server:app:shadowJar, or pass --server-jar)")
 		}
 		java, serverMajor := s.resolveServerJava()
+		if java == "java" {
+			if _, err := exec.LookPath("java"); err != nil {
+				return nil, noServerJavaError()
+			}
+		}
 		s.warnIfTargetNewerThanServer(opts.ProjectPath, serverMajor)
 		args := append(append([]string{}, s.Settings.JavaOpts...),
 			"-jar", jar,
@@ -277,6 +282,18 @@ func (s *Service) buildCommand(opts StartOptions, mode state.ServerMode, port in
 		return exec.Command(java, args...), nil
 	}
 	return nil, fmt.Errorf("unknown server mode: %s", mode)
+}
+
+// noServerJavaError explains that no JVM can run the server JAR, and how to
+// provide one, instead of surfacing exec's "java: executable file not found".
+func noServerJavaError() error {
+	return fmt.Errorf(
+		"no Java %d+ found to run the codelens server (searched CODELENS_JAVA_HOME, %s, JAVA_HOME, PATH); "+
+			"install one with `mise use -g java@corretto-%d` or SDKMAN (`sdk list java`, then `sdk install java <%d.x id>`) "+
+			"(or a system package: `sudo pacman -S jre%d-openjdk-headless`, `sudo apt install openjdk-%d-jre-headless`, "+
+			"`brew install openjdk@%d`), or set CODELENS_JAVA_HOME",
+		settings.ServerJavaFloor, settings.JavaSearchLocations(),
+		settings.ServerJavaFloor, settings.ServerJavaFloor, settings.ServerJavaFloor, settings.ServerJavaFloor, settings.ServerJavaFloor)
 }
 
 // noteWriter is the destination for one-line informational `note:` lines
@@ -329,9 +346,7 @@ func (s *Service) resolveProjectJava(projectPath string) (string, error) {
 		if list := settings.InstalledJavaSummaries(); len(list) > 0 {
 			return "", fmt.Errorf("%s; installed JDKs: %s", base, strings.Join(list, ", "))
 		}
-		return "", fmt.Errorf(
-			"%s; no JDKs found on this machine (searched SDKMAN, Homebrew, /Library/Java/JavaVirtualMachines, mise)",
-			base)
+		return "", fmt.Errorf("%s; no JDKs found on this machine (searched %s)", base, settings.JavaSearchLocations())
 	}
 
 	hint := ""
@@ -438,10 +453,10 @@ func augmentReadyError(err error, logPath string) error {
 	}
 	content := string(data)
 	if strings.Contains(content, "Unsupported class file major version") {
-		return fmt.Errorf("%w (gradle/java incompatibility in %s: the project's gradle version cannot run with java 21 — install an older java with `sdk install java 11.0.20-tem` or pass --project-java)", err, logPath)
+		return fmt.Errorf("%w (gradle/java incompatibility in %s: the project's gradle version cannot run on the selected java — install an older java with `sdk install java 11.0.20-tem` or pass --project-java)", err, logPath)
 	}
 	if strings.Contains(content, "UnsupportedClassVersionError") {
-		return fmt.Errorf("%w (the codelens server JAR needs a newer java; set CODELENS_JAVA_HOME to a java 21+ install or use --mode gradle — see log %s)", err, logPath)
+		return fmt.Errorf("%w (the codelens server JAR needs a newer java; set CODELENS_JAVA_HOME to a java %d+ install or use --mode gradle — see log %s)", err, settings.ServerJavaFloor, logPath)
 	}
 	return err
 }

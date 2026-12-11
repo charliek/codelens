@@ -30,7 +30,7 @@ data class MethodSourceResponse(
  */
 fun Route.sourceRoutes(analysisService: AnalysisService) {
     route("/api/v1/source") {
-        /**
+        /*
          * GET /api/v1/source/{fqn}/method/{methodName}
          * Get source code for a specific method.
          *
@@ -77,6 +77,7 @@ fun Route.sourceRoutes(analysisService: AnalysisService) {
                                     SourceResolutionErrorReason.METHOD_NOT_FOUND,
                                     SourceResolutionErrorReason.FILE_NOT_FOUND,
                                     -> HttpStatusCode.NotFound
+
                                     SourceResolutionErrorReason.LIBRARY_CLASS,
                                     SourceResolutionErrorReason.JDK_CLASS,
                                     -> HttpStatusCode.UnprocessableEntity
@@ -90,6 +91,7 @@ fun Route.sourceRoutes(analysisService: AnalysisService) {
                                 ),
                             )
                         }
+
                         else -> {
                             call.respond(
                                 HttpStatusCode.InternalServerError,
@@ -105,7 +107,7 @@ fun Route.sourceRoutes(analysisService: AnalysisService) {
             )
         }
 
-        /**
+        /*
          * GET /api/v1/source/{fqn}
          * Get source code for a class.
          *
@@ -180,6 +182,7 @@ fun Route.sourceRoutes(analysisService: AnalysisService) {
                             format = format,
                         )
                     }
+
                     SourceFormat.JAVADOC -> {
                         // Use javadoc extractor (requires actual source)
                         analysisService.getSourceWithJavadoc(
@@ -189,6 +192,7 @@ fun Route.sourceRoutes(analysisService: AnalysisService) {
                             forceRefresh = forceRefresh,
                         )
                     }
+
                     else -> {
                         // Full source
                         analysisService.getSource(
@@ -209,8 +213,11 @@ fun Route.sourceRoutes(analysisService: AnalysisService) {
                             val statusCode =
                                 when (exception.reason) {
                                     SourceResolutionErrorReason.CLASS_NOT_FOUND -> HttpStatusCode.NotFound
+
                                     SourceResolutionErrorReason.FILE_NOT_FOUND -> HttpStatusCode.NotFound
+
                                     SourceResolutionErrorReason.METHOD_NOT_FOUND -> HttpStatusCode.NotFound
+
                                     // Library/JDK classes now return 404 only if source truly unavailable
                                     SourceResolutionErrorReason.LIBRARY_CLASS,
                                     SourceResolutionErrorReason.JDK_CLASS,
@@ -225,6 +232,7 @@ fun Route.sourceRoutes(analysisService: AnalysisService) {
                                 ),
                             )
                         }
+
                         else -> {
                             call.respond(
                                 HttpStatusCode.InternalServerError,

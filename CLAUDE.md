@@ -35,7 +35,7 @@ The CLI was ported from an earlier Python/Typer implementation (see git history)
 
 ### Go CLI
 
-Requires `mise` for tool versions (`go = "1.24"`, `golangci-lint = "2.10.1"`).
+Requires `mise` for tool versions (`go = "1.27"`, `golangci-lint = "2.16.0"`).
 
 ```bash
 # First-time setup: install pinned toolchain
@@ -162,7 +162,7 @@ The Go CLI finds `codelens-server-all.jar` in this priority order (`cli/internal
 2. `CODELENS_SERVER_JAR` env var
 3. `$CODELENS_REPO_PATH/server/app/build/libs/codelens-server-all.jar`
 4. Walked-up repo root (presence of `gradlew` + `settings.gradle.kts`)
-5. `../libexec/codelens-server-all.jar` relative to the resolved binary (Homebrew / packaged install)
+5. `../libexec/codelens-server-all.jar` relative to the resolved binary (Homebrew / `.deb`), then `../lib/codelens/codelens-server-all.jar` (Arch package)
 6. `~/.codelens/codelens-server-all.jar` (installed-binary convention)
 
 This lets the binary work in three modes: dev (inside the repo), env-var override, or packaged install (Homebrew, or `codelens` on PATH + JAR in `~/.codelens/`).
@@ -171,13 +171,13 @@ This lets the binary work in three modes: dev (inside the repo), env-var overrid
 
 Two JVMs, resolved separately in `cli/internal/settings` (`javahome.go`, `projectjava.go`) — see `docs/concepts/jdk-resolution.md`:
 
-- **Server JVM** (runs the JAR): `CODELENS_JAVA_HOME` → highest installed JDK with major in `[ServerJavaFloor=21, ServerJavaCeiling=25]` across SDKMAN (`~/.sdkman/candidates/java/*`), mise, and Homebrew (`openjdk@21..@25`) → `JAVA_HOME` → bare `java`. Picks the newest in range because the server JVM must be ≥ the target's bytecode; warns when a target is newer (`service.go`).
+- **Server JVM** (runs the JAR): `CODELENS_JAVA_HOME` → highest installed JDK with major in `[ServerJavaFloor=25, ServerJavaCeiling=27]` across SDKMAN (`~/.sdkman/candidates/java/*`), mise, and Homebrew (`openjdk@25..@27`) → `JAVA_HOME` → bare `java`. Picks the newest in range because the server JVM must be ≥ the target's bytecode; warns when a target is newer (`service.go`).
 - **Project JVM** (`--project-java-home`): the target project's Gradle daemon JDK. **Required and never guessed** — `resolveProjectJava` (`service.go`) resolves the project's *declared* JDK (`.sdkmanrc`/`.java-version`/`gradle.properties`/mise via `DetectProjectJavaVersion` + `ResolveProjectJavaHome`, resolved through SDKMAN→Homebrew→mise via `FindJavaForVersion`) and **hard-errors + aborts** if undeclared or unresolvable. `--project-java` bypasses it. Passed in both JAR and Gradle server modes.
 
 The ClassGraph version (`gradle/libs.versions.toml`) must support the ceiling JDK's class-file version.
 
 ## Testing
 
-Three self-contained sample projects live under `test-fixtures/`, each exercising the general primitives against a different framework's bytecode: `sample-ratpack-app` (the original Ratpack app, also the route-reproduction proof surface), `sample-spring-boot-app` (a rich Spring Boot app — controllers/services/repositories, blocking-vs-reactive), and `sample-micronaut-app` (Micronaut + Flyway + Hikari). Dependency versions are pinned so golden output is reproducible.
+Four self-contained sample projects live under `test-fixtures/`, each exercising the general primitives against different bytecode: `sample-ratpack-app` (the original Ratpack app, also the route-reproduction proof surface), `sample-spring-boot-app` (a rich Spring Boot app — controllers/services/repositories, blocking-vs-reactive), `sample-micronaut-app` (Micronaut + Flyway + Hikari), and `sample-modern-jvm-app` (no framework: Java 25 language features compiled to class-file version 69, mixed with Kotlin file facades and multi-class files — the regression net for ClassGraph/ASM on the newest bytecode and for source lookup of classes not named after their file). The first three compile with `jvmToolchain(21)`, the modern one with `jvmToolchain(25)`; each applies the Foojay toolchain resolver so Gradle can provision a JDK it can't detect (it doesn't see mise installs). Dependency versions are pinned so golden output is reproducible.
 
-The Go e2e golden suite (`cli/test/e2e/`) is the most rigorous proof of correctness: for each fixture it spawns a JVM server, exec's the CLI for every documented endpoint, and diffs the `--json` output against committed golden fixtures (after blanking mutable fields like pid/port/timestamps and templating machine-specific paths). `TestE2E`/`TestE2ESpring`/`TestE2EMicronaut` cover the three fixtures with goldens under `testdata/golden/` (and `…/spring/`, `…/micronaut/`). Regenerate after an intentional output change with `UPDATE_GOLDEN=1 go test -run TestE2E ./test/e2e/...`. The suite is gated behind `-run TestE2E` and skips when the server JAR is absent.
+The Go e2e golden suite (`cli/test/e2e/`) is the most rigorous proof of correctness: for each fixture it spawns a JVM server, exec's the CLI for every documented endpoint, and diffs the `--json` output against committed golden fixtures (after blanking mutable fields like pid/port/timestamps and templating machine-specific paths). `TestE2E`/`TestE2ESpring`/`TestE2EMicronaut`/`TestE2EModern` cover the four fixtures with goldens under `testdata/golden/` (and `…/spring/`, `…/micronaut/`, `…/modern/`). Regenerate after an intentional output change with `UPDATE_GOLDEN=1 go test -run TestE2E ./test/e2e/...`. The suite is gated behind `-run TestE2E` and skips when the server JAR is absent; any later setup failure (e.g. a fixture that won't compile) fails it rather than skipping, so a broken toolchain can't pass as green.

@@ -1,3 +1,8 @@
 [tools]
-go = "1.24"
-golangci-lint = "2.10.1"
+# Matches CI (actions/setup-java distribution 'corretto', java-version '25');
+# JDK 25 is also the server's floor (ServerJavaFloor in cli/internal/settings).
+java = "corretto-25"
+go = "1.27"
+golangci-lint = "2.16.0"
+# Docs toolchain (uv/Zensical); matches `uv python install 3.13` in the docs workflows.
+python = "3.13"

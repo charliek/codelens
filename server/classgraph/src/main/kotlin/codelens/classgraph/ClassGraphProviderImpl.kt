@@ -14,7 +14,6 @@ import io.github.classgraph.ClassInfo as CGClassInfo
 import io.github.classgraph.FieldInfo as CGFieldInfo
 import io.github.classgraph.MethodInfo as CGMethodInfo
 import io.github.classgraph.MethodParameterInfo as CGMethodParameterInfo
-import io.github.classgraph.ScanResult as CGScanResult
 
 /** JVM name for a constructor; used as the `method` of CONSTRUCTOR-target annotation usages. */
 private const val INIT = "<init>"
@@ -41,12 +40,14 @@ class ClassGraphProviderImpl : ClassGraphProvider {
         this.classes.clear()
 
         // Build the classpath string
-        val classpathStr =
+        // One path per entry: ClassGraph 6's enableClasspathEntries(String) takes the
+        // string as a single entry and does not split it at File.pathSeparator.
+        val classpathPaths =
             classpathEntries
                 .filter { it.exists() }
-                .joinToString(File.pathSeparator) { it.absolutePath }
+                .map { it.absolutePath }
 
-        if (classpathStr.isEmpty()) {
+        if (classpathPaths.isEmpty()) {
             logger.warn("No valid classpath entries found")
             val stats = createEmptyStatistics(startTime, resolvedBy)
             this.statistics = stats
@@ -55,36 +56,50 @@ class ClassGraphProviderImpl : ClassGraphProvider {
 
         val projectOutputPaths = projectOutputDirs.map { it.absolutePath }.toSet()
 
-        var cgScanResult: CGScanResult? = null
-        try {
-            cgScanResult =
-                ClassGraph()
-                    .overrideClasspath(classpathStr)
-                    .enableAllInfo()
-                    .scan()
+        // ClassGraph 6 scans nothing it isn't told to and has no enableAllInfo():
+        // scan exactly these entries (the 4.x overrideClasspath), with the class,
+        // member and annotation info 4.x's enableAllInfo() turned on, private
+        // members included.
+        //
+        // enableExternalClasses(): JDK classes are read (never scanned) to complete
+        // the graph above a scanned class, and ClassGraph 6 hides such "external"
+        // classes from getSuperclass()/getAllSuperinterfaces() unless this is on —
+        // which would drop `extends ArrayList` / `implements Serializable`. They are
+        // still kept out of the model below via isExternalClass.
+        ClassGraph()
+            .enableClasspathEntries(classpathPaths)
+            .enableClassInfo()
+            .enableExternalClasses()
+            .enableFieldInfo()
+            .enableMethodInfo()
+            .enableAnnotationInfo()
+            .ignoreClassVisibility()
+            .ignoreFieldVisibility()
+            .ignoreMethodVisibility()
+            .scan()
+            .use { cgScanResult ->
+                logger.info("ClassGraph scan found ${cgScanResult.allClasses.count { !it.isExternalClass }} classes")
 
-            logger.info("ClassGraph scan found ${cgScanResult.allClasses.size} classes")
-
-            // Convert all classes
-            for (cgClass in cgScanResult.allClasses) {
-                try {
-                    val classInfo = convertClassInfo(cgClass, projectOutputPaths)
-                    classes[classInfo.name.fqn] = classInfo
-                } catch (e: Exception) {
-                    logger.warn("Failed to convert class ${cgClass.name}: ${e.message}")
+                // Convert the scanned classes (not the external ones read only to
+                // complete the hierarchy).
+                for (cgClass in cgScanResult.allClasses) {
+                    if (cgClass.isExternalClass) continue
+                    try {
+                        val classInfo = convertClassInfo(cgClass, projectOutputPaths)
+                        classes[classInfo.name.fqn] = classInfo
+                    } catch (e: Exception) {
+                        logger.warn("Failed to convert class ${cgClass.name}: ${e.message}")
+                    }
                 }
             }
 
-            // Build statistics - use the resolver name, not "ClassGraph"
-            val stats = buildStatistics(startTime, classpathEntries.size, resolvedBy)
-            this.statistics = stats
+        // Build statistics - use the resolver name, not "ClassGraph"
+        val stats = buildStatistics(startTime, classpathEntries.size, resolvedBy)
+        this.statistics = stats
 
-            logger.info("Scan complete. ${classes.size} classes processed in ${System.currentTimeMillis() - startTime}ms")
+        logger.info("Scan complete. ${classes.size} classes processed in ${System.currentTimeMillis() - startTime}ms")
 
-            return ScanResult(classes.toMap(), stats, projectOutputDirs)
-        } finally {
-            cgScanResult?.close()
-        }
+        return ScanResult(classes.toMap(), stats, projectOutputDirs)
     }
 
     override fun listClasses(filter: ClassFilter): List<ClassSummary> {
@@ -596,7 +611,7 @@ class ClassGraphProviderImpl : ClassGraphProvider {
                 ClassName(
                     fqn = cgClass.name,
                     simpleName = cgClass.simpleName,
-                    packageName = cgClass.packageName ?: "",
+                    packageName = cgClass.packageName,
                 ),
             source = source,
             visibility = getVisibility(cgClass),
@@ -606,19 +621,20 @@ class ClassGraphProviderImpl : ClassGraphProvider {
             isEnum = cgClass.isEnum,
             isAnnotation = cgClass.isAnnotation,
             isSynthetic = cgClass.isSynthetic,
-            superclass = cgClass.superclass?.name,
-            interfaces = cgClass.interfaces.map { it.name },
-            annotations = cgClass.annotationInfo.map { convertAnnotation(it) },
+            // ClassGraph 6 reports java.lang.Object as the superclass (4.x gave
+            // null); the model keeps null for "extends nothing", which the
+            // hierarchy and implementation indexes rely on.
+            superclass = cgClass.superclass?.name?.takeIf { it != "java.lang.Object" },
+            interfaces = cgClass.allSuperinterfaces.map { it.name },
+            annotations = cgClass.allAnnotationInfo.map { convertAnnotation(it) },
             constructors = cgClass.declaredConstructorInfo.map { convertConstructor(it) },
             methods = cgClass.declaredMethodInfo.map { convertMethod(it) },
             fields = cgClass.declaredFieldInfo.map { convertField(it) },
             jarPath = cgClass.classpathElementFile?.absolutePath,
-            superclassTypeArgs = typeArgumentFqns(classSignature?.superclassSignature),
+            sourceFile = cgClass.sourceFile,
+            superclassTypeArgs = typeArgumentFqns(classSignature.superclassSignature),
             interfaceTypeArgs =
-                classSignature
-                    ?.superinterfaceSignatures
-                    ?.flatMap { typeArgumentFqns(it) }
-                    ?: emptyList(),
+                classSignature.superinterfaceSignatures.flatMap { typeArgumentFqns(it) },
         )
     }
 
@@ -700,34 +716,96 @@ class ClassGraphProviderImpl : ClassGraphProvider {
      */
     private fun toAnnotationValue(value: Any?): AnnotationValue =
         when (value) {
-            is AnnotationEnumValue ->
+            is AnnotationEnumValue -> {
                 AnnotationValue(AnnotationValueKind.ENUM, value = value.valueName, enumType = value.className)
-            is AnnotationClassRef ->
+            }
+
+            is AnnotationClassRef -> {
                 // getName() is the dotted FQN with no `.class` suffix or brackets.
                 AnnotationValue(AnnotationValueKind.CLASS, value = value.name)
-            is CGAnnotationInfo ->
+            }
+
+            is CGAnnotationInfo -> {
                 AnnotationValue(AnnotationValueKind.ANNOTATION, annotation = convertAnnotation(value))
-            is BooleanArray -> arrayValue(value.map { scalarValue(AnnotationValueKind.BOOLEAN, it) })
-            is ByteArray -> arrayValue(value.map { scalarValue(AnnotationValueKind.BYTE, it) })
-            is CharArray -> arrayValue(value.map { scalarValue(AnnotationValueKind.CHAR, it) })
-            is ShortArray -> arrayValue(value.map { scalarValue(AnnotationValueKind.SHORT, it) })
-            is IntArray -> arrayValue(value.map { scalarValue(AnnotationValueKind.INT, it) })
-            is LongArray -> arrayValue(value.map { scalarValue(AnnotationValueKind.LONG, it) })
-            is FloatArray -> arrayValue(value.map { scalarValue(AnnotationValueKind.FLOAT, it) })
-            is DoubleArray -> arrayValue(value.map { scalarValue(AnnotationValueKind.DOUBLE, it) })
-            is Array<*> -> arrayValue(value.map { toAnnotationValue(it) })
-            is String -> scalarValue(AnnotationValueKind.STRING, value)
-            is Boolean -> scalarValue(AnnotationValueKind.BOOLEAN, value)
-            is Byte -> scalarValue(AnnotationValueKind.BYTE, value)
-            is Short -> scalarValue(AnnotationValueKind.SHORT, value)
-            is Int -> scalarValue(AnnotationValueKind.INT, value)
-            is Long -> scalarValue(AnnotationValueKind.LONG, value)
-            is Float -> scalarValue(AnnotationValueKind.FLOAT, value)
-            is Double -> scalarValue(AnnotationValueKind.DOUBLE, value)
-            is Char -> scalarValue(AnnotationValueKind.CHAR, value)
+            }
+
+            is BooleanArray -> {
+                arrayValue(value.map { scalarValue(AnnotationValueKind.BOOLEAN, it) })
+            }
+
+            is ByteArray -> {
+                arrayValue(value.map { scalarValue(AnnotationValueKind.BYTE, it) })
+            }
+
+            is CharArray -> {
+                arrayValue(value.map { scalarValue(AnnotationValueKind.CHAR, it) })
+            }
+
+            is ShortArray -> {
+                arrayValue(value.map { scalarValue(AnnotationValueKind.SHORT, it) })
+            }
+
+            is IntArray -> {
+                arrayValue(value.map { scalarValue(AnnotationValueKind.INT, it) })
+            }
+
+            is LongArray -> {
+                arrayValue(value.map { scalarValue(AnnotationValueKind.LONG, it) })
+            }
+
+            is FloatArray -> {
+                arrayValue(value.map { scalarValue(AnnotationValueKind.FLOAT, it) })
+            }
+
+            is DoubleArray -> {
+                arrayValue(value.map { scalarValue(AnnotationValueKind.DOUBLE, it) })
+            }
+
+            is Array<*> -> {
+                arrayValue(value.map { toAnnotationValue(it) })
+            }
+
+            is String -> {
+                scalarValue(AnnotationValueKind.STRING, value)
+            }
+
+            is Boolean -> {
+                scalarValue(AnnotationValueKind.BOOLEAN, value)
+            }
+
+            is Byte -> {
+                scalarValue(AnnotationValueKind.BYTE, value)
+            }
+
+            is Short -> {
+                scalarValue(AnnotationValueKind.SHORT, value)
+            }
+
+            is Int -> {
+                scalarValue(AnnotationValueKind.INT, value)
+            }
+
+            is Long -> {
+                scalarValue(AnnotationValueKind.LONG, value)
+            }
+
+            is Float -> {
+                scalarValue(AnnotationValueKind.FLOAT, value)
+            }
+
+            is Double -> {
+                scalarValue(AnnotationValueKind.DOUBLE, value)
+            }
+
+            is Char -> {
+                scalarValue(AnnotationValueKind.CHAR, value)
+            }
+
             // Defensive: annotation values are exhaustively typed above; anything
             // else stringifies rather than throwing.
-            else -> AnnotationValue(AnnotationValueKind.STRING, value = value?.toString())
+            else -> {
+                AnnotationValue(AnnotationValueKind.STRING, value = value?.toString())
+            }
         }
 
     private fun scalarValue(
@@ -744,7 +822,7 @@ class ClassGraphProviderImpl : ClassGraphProvider {
         ConstructorInfo(
             visibility = getMethodVisibility(ctor),
             parameters = ctor.parameterInfo.mapIndexed { index, param -> convertParameter(index, param) },
-            annotations = ctor.annotationInfo.map { convertAnnotation(it) },
+            annotations = ctor.allAnnotationInfo.map { convertAnnotation(it) },
             isSynthetic = ctor.isSynthetic,
         )
 
@@ -754,16 +832,16 @@ class ClassGraphProviderImpl : ClassGraphProvider {
      * every class FQN it references (container + type arguments).
      */
     private fun convertMethod(method: CGMethodInfo): MethodInfo {
-        val resultType = method.typeSignatureOrTypeDescriptor?.resultType
+        val resultType = method.typeSignatureOrTypeDescriptor.resultType
         return MethodInfo(
             name = method.name,
             // Erased JVM descriptor — matches the ASM descriptor on MethodCalls,
             // letting `calls --in-methods-*` disambiguate overloads exactly.
-            descriptor = method.typeDescriptorStr,
+            descriptor = method.typeDescriptorString,
             visibility = getMethodVisibility(method),
-            returnType = resultType?.toString() ?: "void",
+            returnType = resultType.toString(),
             parameters = method.parameterInfo.mapIndexed { index, param -> convertParameter(index, param) },
-            annotations = method.annotationInfo.map { convertAnnotation(it) },
+            annotations = method.allAnnotationInfo.map { convertAnnotation(it) },
             isStatic = method.isStatic,
             isAbstract = method.isAbstract,
             isFinal = method.isFinal,
@@ -784,7 +862,7 @@ class ClassGraphProviderImpl : ClassGraphProvider {
         return ParameterInfo(
             name = param.name ?: "arg$index",
             type = typeSignature?.toString() ?: "java.lang.Object",
-            annotations = param.annotationInfo.map { convertAnnotation(it) },
+            annotations = param.allAnnotationInfo.map { convertAnnotation(it) },
             typeRefs = referencedClassFqns(typeSignature),
         )
     }
@@ -808,8 +886,8 @@ class ClassGraphProviderImpl : ClassGraphProvider {
         return FieldInfo(
             name = field.name,
             visibility = getFieldVisibility(field),
-            type = typeSignature?.toString() ?: "java.lang.Object",
-            annotations = field.annotationInfo.map { convertAnnotation(it) },
+            type = typeSignature.toString(),
+            annotations = field.allAnnotationInfo.map { convertAnnotation(it) },
             isStatic = field.isStatic,
             isFinal = field.isFinal,
             typeRefs = referencedClassFqns(typeSignature),
@@ -954,8 +1032,14 @@ class ClassGraphProviderImpl : ClassGraphProvider {
                     projectMethodCount += classInfo.methods.size
                     projectFieldCount += classInfo.fields.size
                 }
-                ClassSource.LIBRARY -> libraryClassCount++
-                ClassSource.JDK -> jdkClassCount++
+
+                ClassSource.LIBRARY -> {
+                    libraryClassCount++
+                }
+
+                ClassSource.JDK -> {
+                    jdkClassCount++
+                }
             }
         }
 

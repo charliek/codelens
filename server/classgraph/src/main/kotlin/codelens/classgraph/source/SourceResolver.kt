@@ -64,10 +64,24 @@ class SourceResolver(
                 ),
             )
 
-        for (sourceRoot in sortedRoots) {
-            val extension = if (sourceRoot.language == "kotlin") ".kt" else ".java"
-            val sourceFile = File(sourceRoot.path.absolutePath, "$pathSegment$extension")
+        // The bytecode's SourceFile names the file the class was compiled from,
+        // which for Kotlin often isn't the class name (`ApplicationKt` comes from
+        // `Application.kt`; several classes can share one file). Try it first, in
+        // every root (a .kt file may sit under src/main/java), then fall back to
+        // the conventional <Class>.kt / <Class>.java path.
+        val compiledFrom =
+            classInfo.sourceFile
+                ?.takeIf { it.isNotBlank() && !it.contains('/') && !it.contains('\\') }
+                ?.let { file -> pathSegment.substringBeforeLast('/', "").let { if (it.isEmpty()) file else "$it/$file" } }
 
+        val candidates =
+            sortedRoots.mapNotNull { root -> compiledFrom?.let { root to File(root.path.absolutePath, it) } } +
+                sortedRoots.map { root ->
+                    val extension = if (root.language == "kotlin") ".kt" else ".java"
+                    root to File(root.path.absolutePath, "$pathSegment$extension")
+                }
+
+        for ((sourceRoot, sourceFile) in candidates) {
             if (sourceFile.exists() && sourceFile.isFile) {
                 val content = sourceFile.readText()
                 return Result.success(
@@ -75,7 +89,7 @@ class SourceResolver(
                         fqn = fqn,
                         filePath = sourceFile.absolutePath,
                         language =
-                            if (sourceRoot.language == "kotlin") {
+                            if (sourceFile.extension == "kt") {
                                 SourceLanguage.KOTLIN
                             } else {
                                 SourceLanguage.JAVA

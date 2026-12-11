@@ -11,7 +11,7 @@ codelens uses Java at two independent levels, and resolves each separately:
 │ codelens CLI                                                 │
 │                                                              │
 │  Server JVM   →  runs codelens-server-all.jar                │
-│                  (JDK 21–25, newest available)               │
+│                  (JDK 25–27, newest available)               │
 │                                                              │
 │  Project JVM  →  passed to the server as --project-java-home │
 │                  (the target's own JDK, when needed)         │
@@ -20,9 +20,9 @@ codelens uses Java at two independent levels, and resolves each separately:
 
 ## Server JVM
 
-The server is built for **Java 21** and is verified through **Java 25**. The CLI
+The server is built for **Java 25** and is verified through **Java 27**. The CLI
 runs it on the **newest installed JDK whose major version is in the range
-21–25**, discovered across SDKMAN, mise, Homebrew, and macOS/Linux
+25–27**, discovered across SDKMAN, mise, Homebrew, and macOS/Linux
 system JDK locations.
 
 ### Resolution order
@@ -30,7 +30,7 @@ system JDK locations.
 | Priority | Source | Notes |
 |----------|--------|-------|
 | 1 | `CODELENS_JAVA_HOME` | Explicit override; used as-is if it has `bin/java` |
-| 2 | SDKMAN + mise + Homebrew + JavaVMs (in range) | Highest installed JDK with major in **[21, 25]**; tie-break order is SDKMAN > mise > Homebrew > JavaVMs |
+| 2 | SDKMAN + mise + Homebrew + JavaVMs (in range) | Highest installed JDK with major in **[25, 27]**; tie-break order is SDKMAN > mise > Homebrew > JavaVMs |
 | 3 | `JAVA_HOME` | Fallback if nothing in range was found |
 | 4 | `java` on `PATH` | Last resort |
 
@@ -38,7 +38,7 @@ Sources scanned:
 
 - SDKMAN: `~/.sdkman/candidates/java/*`
 - mise: `~/.local/share/mise/installs/java/*` (or `$MISE_DATA_DIR/installs/java/*`)
-- Homebrew kegs `openjdk@21` … `openjdk@25` under the standard prefixes
+- Homebrew kegs `openjdk@25` … `openjdk@27` under the standard prefixes
   (`/opt/homebrew`, `/usr/local`, `/home/linuxbrew/.linuxbrew`)
 - JavaVMs / jvm dirs — `/Library/Java/JavaVirtualMachines/*` and
   `~/Library/Java/JavaVirtualMachines/*` on macOS (catches Homebrew casks,
@@ -48,9 +48,9 @@ Sources scanned:
 
 ### Floor and ceiling
 
-- **Floor (21)** is the server's build target — the minimum JVM that can launch
+- **Floor (25)** is the server's build target — the minimum JVM that can launch
   it.
-- **Ceiling (25)** is the newest JDK the server stack (Kotlin/Ktor/Netty, the
+- **Ceiling (27)** is the newest JDK the server stack (Kotlin/Ktor/Netty, the
   Gradle Tooling API, and ClassGraph) is verified on.
 
 The CLI picks the **newest** JDK in range rather than pinning an exact version,
@@ -64,9 +64,9 @@ If a target project targets a Java version newer than the server JVM, codelens
 prints a warning at startup, for example:
 
 ```text
-warning: server is running Java 21 but /path/to/project targets Java 24;
-install a JDK >= 24 (<= 25) via `sdk install java 24...` or
-`brew install openjdk@24` so codelens can analyze it.
+warning: server is running Java 25 but /path/to/project targets Java 26;
+install a JDK >= 26 (<= 27) via `sdk install java 26...` or
+`brew install openjdk@26` so codelens can analyze it.
 ```
 
 Install an in-range JDK that is at least the target's version and codelens will
@@ -168,7 +168,7 @@ the project's (older) bytecode via ClassGraph.
 
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
-| `UnsupportedClassVersionError` at startup | Server JVM older than Java 21 | Install a JDK 21+ (SDKMAN or `brew install openjdk@21`), or set `CODELENS_JAVA_HOME` |
+| `UnsupportedClassVersionError` at startup | Server JVM older than Java 25 | Install a JDK 25+ (SDKMAN or `brew install openjdk@25`), or set `CODELENS_JAVA_HOME` |
 | Warning that the target needs a newer Java | Target bytecode newer than the server JVM | Install an in-range JDK ≥ the target version |
 | `no JDK declared for project …` | Project doesn't declare a JDK | Add a `.sdkmanrc` / `.java-version` / mise config, or pass `--project-java` |
 | `project … declares Java X but it isn't installed; installed JDKs: …` | Declared major isn't installed; the error lists what IS | Install the missing major (`sdk install java <X>`, `brew install openjdk@<major>`, or `mise install java@<X>`), or update the declaration to one of the listed JDKs |

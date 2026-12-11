@@ -558,7 +558,10 @@ class AnalysisService(
                 sourceOrigin =
                     when (classInfo.source) {
                         ClassSource.PROJECT -> SourceOrigin.PROJECT_SOURCE
-                        ClassSource.LIBRARY -> SourceOrigin.SOURCE_JAR // Stub from bytecode
+
+                        ClassSource.LIBRARY -> SourceOrigin.SOURCE_JAR
+
+                        // Stub from bytecode
                         ClassSource.JDK -> SourceOrigin.JDK_SOURCE
                     },
                 mavenCoordinates = null,

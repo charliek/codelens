@@ -44,7 +44,7 @@ codelens source show java.util.HashMap
 - Targets are analyzed from **compiled bytecode**, so the project must build
   first. See [Target Project Setup](concepts/target-project.md).
 - The target must be a Gradle project (Gradle wrapper present).
-- The server runs on a JDK 21+; codelens auto-discovers one from SDKMAN or
+- The server runs on a JDK 25+; codelens auto-discovers one from SDKMAN or
   Homebrew. See [JDK Resolution](concepts/jdk-resolution.md).
 
 ## Next steps

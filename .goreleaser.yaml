@@ -44,7 +44,7 @@ nfpms:
   # installedJARPath() discovery (jar.go) resolves it via
   # <binary_dir>/../libexec/codelens-server-all.jar — the same layout the
   # Homebrew formula uses (libexec.install). No Depends on a JDK: mirrors the
-  # Homebrew model where the user supplies JDK 21+; the CLI auto-discovers it
+  # Homebrew model where the user supplies JDK 25+; the CLI auto-discovers it
   # from /usr/lib/jvm, SDKMAN, mise, or Linuxbrew (see javahome.go).
   - id: codelens-deb
     package_name: codelens
@@ -54,7 +54,7 @@ nfpms:
     maintainer: "Charlie Knudsen <charlie.knudsen@gmail.com>"
     description: |
       Analyze JVM codebases (Java & Kotlin) — classes, methods, handlers, and more.
-      Requires a JDK 21+ (install: sudo apt install openjdk-21-jre-headless, or use
+      Requires a JDK 25+ (install: sudo apt install openjdk-25-jre-headless, or use
       SDKMAN/mise, or set CODELENS_JAVA_HOME / JAVA_HOME). Auto-discovers JDKs in
       /usr/lib/jvm, SDKMAN, mise, and Linuxbrew.
     license: "Apache-2.0"
@@ -68,6 +68,41 @@ nfpms:
       # (built by the release workflow's Gradle step before GoReleaser runs).
       - src: server/app/build/libs/codelens-server-all.jar
         dst: /usr/local/libexec/codelens-server-all.jar
+        # Pin the mode: nfpm copies the build file's, which is 0600 under a
+        # umask of 077, leaving the JAR readable only by root.
+        file_info:
+          mode: 0644
+
+  # Arch Linux / Omarchy package, published to the stridelabs pacman repo
+  # (pkgs.stridelabs.ai) by apt-charliek. File name is the conventional
+  # codelens-<version>-1-<x86_64|aarch64>.pkg.tar.zst. Arch keeps packages out
+  # of /usr/local and puts a package's private files under /usr/lib/<pkg>, so
+  # the binary is /usr/bin/codelens and the JAR /usr/lib/codelens/, which
+  # jar.go's packagedJARs() checks. Like the .deb, no hard JDK dependency:
+  # engineers usually have a mise/SDKMAN JDK the CLI finds, so a system JRE
+  # would go unused. The JDK is an optional dependency instead (pacman prints
+  # it on install); Arch's OpenJDKs install under /usr/lib/jvm/java-<N>-openjdk,
+  # where the CLI also finds them.
+  - id: codelens-arch
+    package_name: codelens
+    file_name_template: "{{ .ConventionalFileName }}"
+    vendor: charliek
+    homepage: "https://github.com/charliek/codelens"
+    maintainer: "Charlie Knudsen <charlie.knudsen@gmail.com>"
+    description: "Analyze JVM codebases (Java & Kotlin): classes, methods, calls, xref, dependencies and source"
+    license: "Apache-2.0"
+    formats:
+      - archlinux
+    bindir: /usr/bin
+    ids:
+      - codelens
+    suggests:
+      - "jre25-openjdk-headless: JDK 25+ to run the server, if mise/SDKMAN doesn't provide one"
+    contents:
+      - src: server/app/build/libs/codelens-server-all.jar
+        dst: /usr/lib/codelens/codelens-server-all.jar
+        file_info:
+          mode: 0644
 
 brews:
   - name: codelens
@@ -85,13 +120,13 @@ brews:
       bin.install "codelens"
       libexec.install "codelens-server-all.jar"
     caveats: |
-      codelens runs a JDK 21+ server under the hood. Provide a JDK via SDKMAN:
-        sdk install java 21.0.9-amzn
+      codelens runs a JDK 25+ server under the hood. Provide a JDK via SDKMAN:
+        sdk install java 25.0.5.1.2-amzn
       or Homebrew:
-        brew install openjdk@21
-      or point CODELENS_JAVA_HOME / JAVA_HOME at a JDK 21+ home.
+        brew install openjdk@25
+      or point CODELENS_JAVA_HOME / JAVA_HOME at a JDK 25+ home.
 
-      codelens auto-discovers JDKs from SDKMAN and Homebrew (openjdk@21..@25) and
+      codelens auto-discovers JDKs from SDKMAN and Homebrew (openjdk@25..@27) and
       runs the server on the newest it finds. Analyzing a target project may also
       require that project's own JDK (likewise auto-discovered).
 

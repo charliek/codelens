@@ -52,24 +52,6 @@
     "methods": [
       {
         "annotations": [],
-        "descriptor": "(Lratpack/handling/Context;)V",
-        "isAbstract": false,
-        "isFinal": false,
-        "isStatic": false,
-        "isSynthetic": false,
-        "name": "handle",
-        "parameters": [
-          {
-            "annotations": [],
-            "name": "arg0",
-            "type": "ratpack.handling.Context"
-          }
-        ],
-        "returnType": "void",
-        "visibility": "PUBLIC"
-      },
-      {
-        "annotations": [],
         "descriptor": "(Ljava/lang/String;)Lratpack/exec/Promise;",
         "isAbstract": false,
         "isFinal": false,
@@ -88,6 +70,24 @@
       },
       {
         "annotations": [],
+        "descriptor": "(Lratpack/handling/Context;)V",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "handle",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "ratpack.handling.Context"
+          }
+        ],
+        "returnType": "void",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
         "descriptor": "(Ljava/lang/String;)Ljava/lang/Object;",
         "isAbstract": false,
         "isFinal": false,
@@ -99,6 +99,42 @@
             "annotations": [],
             "name": "arg0",
             "type": "java.lang.String"
+          }
+        ],
+        "returnType": "java.lang.Object",
+        "visibility": "PRIVATE"
+      },
+      {
+        "annotations": [],
+        "descriptor": "(Ljava/lang/String;)Ljava/lang/Object;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": true,
+        "name": "lambda$handle$0",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "java.lang.String"
+          }
+        ],
+        "returnType": "java.lang.Object",
+        "visibility": "PRIVATE"
+      },
+      {
+        "annotations": [],
+        "descriptor": "(Ljava/lang/Object;)Ljava/lang/Object;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": true,
+        "isSynthetic": true,
+        "name": "lambda$handle$1",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "java.lang.Object"
           }
         ],
         "returnType": "java.lang.Object",
@@ -125,42 +161,6 @@
           }
         ],
         "returnType": "void",
-        "visibility": "PRIVATE"
-      },
-      {
-        "annotations": [],
-        "descriptor": "(Ljava/lang/Object;)Ljava/lang/Object;",
-        "isAbstract": false,
-        "isFinal": false,
-        "isStatic": true,
-        "isSynthetic": true,
-        "name": "lambda$handle$1",
-        "parameters": [
-          {
-            "annotations": [],
-            "name": "arg0",
-            "type": "java.lang.Object"
-          }
-        ],
-        "returnType": "java.lang.Object",
-        "visibility": "PRIVATE"
-      },
-      {
-        "annotations": [],
-        "descriptor": "(Ljava/lang/String;)Ljava/lang/Object;",
-        "isAbstract": false,
-        "isFinal": false,
-        "isStatic": false,
-        "isSynthetic": true,
-        "name": "lambda$handle$0",
-        "parameters": [
-          {
-            "annotations": [],
-            "name": "arg0",
-            "type": "java.lang.String"
-          }
-        ],
-        "returnType": "java.lang.Object",
         "visibility": "PRIVATE"
       }
     ],

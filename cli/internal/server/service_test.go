@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -267,7 +268,9 @@ func TestResolveProjectJava_NoInstallsListsSearchedSources(t *testing.T) {
 		t.Fatal("expected error when nothing is installed")
 	}
 	msg := err.Error()
-	for _, want := range []string{"21-tem", "no JDKs found", "SDKMAN", "Homebrew", "JavaVirtualMachines", "mise"} {
+	// The system JDK dir is whatever this OS scans (isolatedHome points it at a temp dir).
+	vmDir := os.Getenv("CODELENS_JAVA_VM_DIRS")
+	for _, want := range []string{"21-tem", "no JDKs found", "SDKMAN", "Homebrew", vmDir, "mise"} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("error missing %q; got %v", want, err)
 		}
@@ -322,5 +325,31 @@ func TestResolveProjectJava_JavaVMsDiscovery(t *testing.T) {
 	}
 	if !strings.Contains(buf.String(), "JavaVMs") {
 		t.Errorf("expected JavaVMs source in note; got %q", buf.String())
+	}
+}
+
+// With no JDK anywhere — not even `java` on PATH — JAR mode must explain what
+// to install instead of surfacing exec's "executable file not found".
+func TestBuildCommand_NoServerJava_ClearError(t *testing.T) {
+	tmp := isolatedHome(t)
+	t.Setenv("JAVA_HOME", "")
+	t.Setenv("PATH", t.TempDir())
+	jar := filepath.Join(tmp, "codelens-server-all.jar")
+	fakeFile(t, jar, "")
+	proj := filepath.Join(tmp, "project")
+	fakeFile(t, filepath.Join(proj, "build.gradle.kts"), "")
+
+	_, err := newJARService(t, jar).buildCommand(StartOptions{ProjectPath: proj}, state.ServerModeJAR, 8080)
+	if err == nil {
+		t.Fatal("expected an error when no java is available")
+	}
+	msg := err.Error()
+	for _, want := range []string{
+		fmt.Sprintf("no Java %d+ found", settings.ServerJavaFloor),
+		"mise use -g java@corretto-", "sdk install java", "pacman -S jre", "CODELENS_JAVA_HOME",
+	} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("error missing %q; got %v", want, err)
+		}
 	}
 }

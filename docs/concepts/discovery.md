@@ -11,7 +11,7 @@ codelens is designed to work in three layouts without configuration:
 | Mode | Layout | JAR location |
 |------|--------|--------------|
 | Dev (in repo) | A checked-out codelens repo | `server/app/build/libs/codelens-server-all.jar` |
-| Packaged | Homebrew or a two-file install | `../libexec/` next to the binary, or `~/.codelens/` |
+| Packaged | Homebrew, `.deb`, Arch, or a two-file install | `../libexec/` or `../lib/codelens/` next to the binary, or `~/.codelens/` |
 | Override | Any layout | Wherever `CODELENS_SERVER_JAR` points |
 
 ## JAR discovery order
@@ -25,7 +25,7 @@ the first that exists:
 | 2 | `CODELENS_SERVER_JAR` env var | Explicit override |
 | 3 | `$CODELENS_REPO_PATH/server/app/build/libs/codelens-server-all.jar` | When the repo path is set explicitly |
 | 4 | Walked-up repo root | Searches upward from the binary and the cwd for a directory containing `gradlew` + `settings.gradle.kts`, then looks for the built JAR |
-| 5 | `../libexec/codelens-server-all.jar` | Relative to the resolved binary — the Homebrew / packaged layout |
+| 5 | `../libexec/codelens-server-all.jar`, then `../lib/codelens/codelens-server-all.jar` | Relative to the resolved binary — the Homebrew / `.deb` layout, then the Arch layout |
 | 6 | `~/.codelens/codelens-server-all.jar` | Manual install convention |
 
 If none resolve, lifecycle commands fail with a message telling you to set
@@ -37,12 +37,16 @@ If none resolve, lifecycle commands fail with a message telling you to set
     you're working inside a codelens checkout, the CLI uses the JAR you just
     built rather than an installed copy.
 
-### Homebrew layout
+### Packaged layouts
 
 Homebrew installs the binary to `<prefix>/bin/codelens` (a symlink into the
-Cellar) and the JAR to `<prefix>/libexec/codelens-server-all.jar`. The CLI
-resolves its own executable path (following symlinks) and looks for the JAR in
-the sibling `libexec/` directory, so the packaged install is self-contained.
+Cellar) and the JAR to `<prefix>/libexec/codelens-server-all.jar`; the `.deb`
+uses the same layout under `/usr/local`. Arch keeps packages out of
+`/usr/local` and puts a package's private files under `/usr/lib/<pkg>`, so its
+package installs `/usr/bin/codelens` and
+`/usr/lib/codelens/codelens-server-all.jar`. The CLI resolves its own
+executable path (following symlinks) and checks both sibling locations, so
+every packaged install is self-contained.
 
 ## Gradle vs JAR mode
 

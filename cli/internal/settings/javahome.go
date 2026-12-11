@@ -12,7 +12,7 @@ import (
 // the server JAR.
 //
 //   - Floor = the server's build target (the minimum JVM that can launch it;
-//     the Kotlin modules compile to JVM 21).
+//     the Kotlin modules compile to JVM 25, the current LTS).
 //   - Ceiling = the newest JDK the server stack (Kotlin/Ktor/Netty, the Gradle
 //     Tooling API, and ClassGraph) is verified on.
 //
@@ -20,8 +20,8 @@ import (
 // the server on the newest installed JDK in range to maximize the set of
 // target projects it can analyze without rebuilding.
 const (
-	ServerJavaFloor   = 21
-	ServerJavaCeiling = 25
+	ServerJavaFloor   = 25
+	ServerJavaCeiling = 27
 )
 
 // ResolveServerJavaHome returns the home of the highest installed JDK whose

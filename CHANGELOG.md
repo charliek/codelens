@@ -2,6 +2,77 @@
 
 ## Unreleased
 
+Breaking:
+- **The server now requires JDK 25 or newer** (it was 21). The server JAR is
+  Java 25 bytecode, the CLI's server-JDK search range is now 25–27 (was
+  21–25), and the Homebrew caveats / deb description name JDK 25. Target
+  projects are unaffected: they can still build with any JDK they declare.
+  Driven by ClassGraph 6, which requires JDK 25.
+- `classes show` lists a class's fields, methods and annotations in name order
+  (ClassGraph 6 sorts declared members). The JSON shape is unchanged; only the
+  array order differs, so consumers that matched by position should match by
+  name.
+
+Distribution:
+- **Arch Linux / Omarchy package.** Releases now also build
+  `codelens-<version>-1-<x86_64|aarch64>.pkg.tar.zst`, published to the
+  stridelabs pacman repo (`pkgs.stridelabs.ai`) by apt-charliek: install with
+  `omarchy pkg add codelens` or `pacman -S codelens`. It installs
+  `/usr/bin/codelens` and `/usr/lib/codelens/codelens-server-all.jar`, which
+  the CLI now also checks. Like the `.deb` it has no hard JDK dependency (a
+  mise/SDKMAN JDK is the usual source); `jre25-openjdk-headless` is listed as
+  optional. Verified by installing in an `archlinux` container with a mise
+  JDK, Arch's JDK 25, and its JDK 27.
+- The `.deb` and Arch packages pin the server JAR to mode `0644`; it inherited
+  the build file's mode, so a build under a `077` umask shipped a JAR only
+  root could read.
+- With no JDK to run the server, `codelens start` says what to install instead
+  of failing with exec's `"java": executable file not found`. The "no JDKs
+  found" message names the directory searched on this OS (`/usr/lib/jvm` on
+  Linux) instead of always the macOS one.
+
+Fixes:
+- Decompiling library classes with no source JAR always failed with "No output
+  produced" (CFR's `jarfilter` was given a path instead of a class-name regex,
+  and the output sink rejected the type CFR sent). It now works, including for
+  inner classes.
+- Library source lookup finds Kotlin Multiplatform sources under
+  `jvmMain/`/`commonMain/` and prefers the JVM `actual` over the `expect`; it
+  uses the class's bytecode `SourceFile` attribute to find files not named
+  after the class, and handles source JARs without package directories.
+- Project source lookup for Kotlin file facades (`ApplicationKt` →
+  `Application.kt`) and classes that share a file now resolves, also via
+  `SourceFile`; previously these returned `FILE_NOT_FOUND`.
+- `POST /api/v1/ktlint/lint/project` and `/format/project` accept an empty
+  JSON body, as their optional request intends; it returned 500 before.
+- The server JAR declares `Enable-Native-Access`, silencing the JDK 24+
+  restricted-method warning from the Gradle Tooling API, and logs the Java
+  version it runs on at startup.
+
+Dependencies:
+- Kotlin 2.5.0, Ktor 3.6.2 (Netty 4.2.20 — the separate Netty pin is gone),
+  kotlinx-serialization 1.13.0, logback 1.6.8, ClassGraph 6.0.3, ASM 9.11.1
+  (reads class-file version 69), okhttp 5.5.1, Gradle Tooling API 9.9.4,
+  ktlint 1.8.0 (one new `then-spacing` rule), JUnit 6.1.3, MockK 1.14.13.
+- Build: Gradle 9.9.4, Kover 0.9.11 with freemarker constrained to 2.3.35
+  (GHSA-27j2-h3m2-8237), ktlint-gradle 15.0.1. The shadow JAR now fails on
+  duplicate entries instead of silently keeping one, and merges service files
+  completely.
+- CLI: Go 1.27, cobra 1.10.2, golangci-lint 2.16.0.
+- Toolchain pinned in `.mise.toml` (Corretto 25, Go, golangci-lint, Python
+  3.13 for docs), matching CI. Added `.github/dependabot.yml` (weekly, grouped
+  minor/patch updates for Gradle, Go, uv and GitHub Actions).
+
+Testing:
+- New `sample-modern-jvm-app` fixture and `TestE2EModern` golden suite: Java 25
+  language features (records, sealed types, pattern switches, flexible
+  constructor bodies, module imports, scoped values, virtual threads) compiled
+  to class-file version 69, mixed with Kotlin facades and multi-class files.
+  The test checks the fixture really is version 69.
+- The e2e suite now fails, instead of silently skipping, when a fixture doesn't
+  compile. Fixtures apply the Foojay toolchain resolver and pin their JDK, so
+  goldens no longer depend on which JDK happens to run Gradle.
+
 Documentation:
 - Migrated the docs site from Material for MkDocs to
   [Zensical](https://zensical.org), the successor from the same team (Material

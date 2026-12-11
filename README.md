@@ -42,12 +42,13 @@ brew install codelens
 codelens version
 ```
 
-The server runs on a **JDK 21+**, which codelens auto-discovers from SDKMAN or
-Homebrew. Install one if you don't have it:
+The server runs on a **JDK 25+**, which codelens auto-discovers from mise,
+SDKMAN or Homebrew. Install one if you don't have it:
 
 ```bash
-sdk install java 21.0.9-amzn   # SDKMAN
-# or: brew install openjdk@21
+mise use -g java@corretto-25        # mise
+# or: sdk install java 25.0.5.1.2-amzn   (SDKMAN)
+# or: brew install openjdk@25
 ```
 
 **Linux (apt)** — on Ubuntu/Pop!_OS 24.04+ (`amd64`, `arm64`):
@@ -61,13 +62,37 @@ echo 'deb [signed-by=/etc/apt/keyrings/apt-charliek.gpg] https://apt.stridelabs.
   sudo tee /etc/apt/sources.list.d/apt-charliek.list
 sudo apt update
 
-sudo apt install codelens openjdk-21-jre-headless
+sudo apt install codelens openjdk-25-jre-headless
 codelens version
 ```
 
 codelens auto-discovers the server JDK from `/usr/lib/jvm`, SDKMAN, mise, or
 Linuxbrew. For a direct `.deb` download (no apt repo), see
 [apt-charliek](https://github.com/charliek/apt-charliek#direct-deb-download-no-apt-repo).
+
+**Arch Linux / Omarchy (pacman)** — `x86_64`, `aarch64`:
+
+```bash
+# One-time: add the stridelabs pacman repo
+curl -fsSL https://pkgs.stridelabs.ai/pubkey.asc | sudo pacman-key --add -
+FPR=$(curl -fsSL https://pkgs.stridelabs.ai/pubkey.asc | gpg --show-keys --with-colons | awk -F: '/^fpr:/ { print $10; exit }')
+sudo pacman-key --lsign-key "$FPR"
+printf '[stridelabs]\nServer = https://pkgs.stridelabs.ai/arch/$arch\n' | \
+  sudo tee /etc/pacman.d/stridelabs.conf >/dev/null
+grep -qxF 'Include = /etc/pacman.d/stridelabs.conf' /etc/pacman.conf || \
+  printf '\nInclude = /etc/pacman.d/stridelabs.conf\n' | sudo tee -a /etc/pacman.conf >/dev/null
+
+omarchy update && omarchy pkg add codelens   # Omarchy
+# or, on plain Arch: sudo pacman -Syu codelens
+codelens version
+```
+
+The package doesn't pull in a JDK, since a mise or SDKMAN one is usually
+already there; without one, add `jre25-openjdk-headless` (pacman lists it as an
+optional dependency). See
+[apt-charliek](https://github.com/charliek/apt-charliek#arch-linux--omarchy-pkgsstridelabsai)
+for why Omarchy uses `omarchy update`, and how to keep the repo across Omarchy
+channel changes.
 
 ### 2. Install the skills
 
@@ -101,7 +126,7 @@ echo "java=21.0.9-tem" > .sdkmanrc   # the JDK your project builds with
 
 > [!NOTE]
 > This is the **project's** JDK (used for its Gradle daemon), separate from the JDK
-> 21+ the codelens server runs on. Without a declared JDK, codelens stops with a clear
+> 25+ the codelens server runs on. Without a declared JDK, codelens stops with a clear
 > error. See [Target Project Setup](https://charliek.github.io/codelens/concepts/target-project/)
 > for the other accepted sources (`.java-version`, `gradle.properties`, mise).
 

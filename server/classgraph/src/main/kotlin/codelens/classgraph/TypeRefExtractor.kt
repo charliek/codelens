@@ -43,17 +43,29 @@ private fun collectReferencedClassFqns(
     into: MutableSet<String>,
 ) {
     when (signature) {
-        null -> return
+        null -> {
+            return
+        }
+
         is ClassRefTypeSignature -> {
             into.add(signature.fullyQualifiedClassName)
             signature.typeArguments.forEach { collectReferencedClassFqns(it, into) }
             // Inner-class suffixes (Outer.Inner<T>) can carry their own type arguments.
             signature.suffixTypeArguments.forEach { args -> args.forEach { collectReferencedClassFqns(it, into) } }
         }
-        is ArrayTypeSignature -> collectReferencedClassFqns(signature.elementTypeSignature, into)
+
+        is ArrayTypeSignature -> {
+            collectReferencedClassFqns(signature.elementTypeSignature, into)
+        }
+
         // null typeSignature is an unbounded wildcard (`?`) — nothing to add.
-        is TypeArgument -> collectReferencedClassFqns(signature.typeSignature, into)
+        is TypeArgument -> {
+            collectReferencedClassFqns(signature.typeSignature, into)
+        }
+
         // BaseTypeSignature (primitive / void) and TypeVariableSignature (`T`): nothing to add.
-        else -> return
+        else -> {
+            return
+        }
     }
 }

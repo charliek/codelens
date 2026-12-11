@@ -1,0 +1,20 @@
+{
+  "hierarchy": {
+    "children": [],
+    "classFqn": "com.example.orders.exception.OrderNotFoundException",
+    "interfaces": [],
+    "isInterface": false,
+    "parent": {
+      "children": [],
+      "classFqn": "java.lang.RuntimeException",
+      "interfaces": [],
+      "isInterface": false,
+      "parent": null,
+      "simpleName": "RuntimeException",
+      "source": "LIBRARY"
+    },
+    "simpleName": "OrderNotFoundException",
+    "source": "PROJECT"
+  },
+  "targetClass": "com.example.orders.exception.OrderNotFoundException"
+}

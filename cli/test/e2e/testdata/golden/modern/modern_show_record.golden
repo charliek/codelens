@@ -1,0 +1,208 @@
+{
+  "classInfo": {
+    "annotations": [],
+    "constructors": [
+      {
+        "annotations": [],
+        "isSynthetic": false,
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "amount",
+            "type": "java.math.BigDecimal"
+          },
+          {
+            "annotations": [],
+            "name": "currency",
+            "type": "java.lang.String"
+          }
+        ],
+        "visibility": "PUBLIC"
+      }
+    ],
+    "fields": [
+      {
+        "annotations": [],
+        "isFinal": true,
+        "isStatic": true,
+        "name": "ZERO_USD",
+        "type": "com.example.orders.domain.Money",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
+        "isFinal": true,
+        "isStatic": false,
+        "name": "amount",
+        "type": "java.math.BigDecimal",
+        "visibility": "PRIVATE"
+      },
+      {
+        "annotations": [],
+        "isFinal": true,
+        "isStatic": false,
+        "name": "currency",
+        "type": "java.lang.String",
+        "visibility": "PRIVATE"
+      }
+    ],
+    "interfaces": [
+      "java.lang.Comparable"
+    ],
+    "isAbstract": false,
+    "isAnnotation": false,
+    "isEnum": false,
+    "isFinal": true,
+    "isInterface": false,
+    "isSynthetic": false,
+    "jarPath": "{{PROJECT}}/build/classes/java/main",
+    "methods": [
+      {
+        "annotations": [],
+        "descriptor": "()Ljava/math/BigDecimal;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "amount",
+        "parameters": [],
+        "returnType": "java.math.BigDecimal",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
+        "descriptor": "(Lcom/example/orders/domain/Money;)I",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "compareTo",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "com.example.orders.domain.Money"
+          }
+        ],
+        "returnType": "int",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
+        "descriptor": "(Ljava/lang/Object;)I",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": true,
+        "name": "compareTo",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "java.lang.Object"
+          }
+        ],
+        "returnType": "int",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
+        "descriptor": "()Ljava/lang/String;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "currency",
+        "parameters": [],
+        "returnType": "java.lang.String",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
+        "descriptor": "(Ljava/lang/Object;)Z",
+        "isAbstract": false,
+        "isFinal": true,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "equals",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "java.lang.Object"
+          }
+        ],
+        "returnType": "boolean",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
+        "descriptor": "()I",
+        "isAbstract": false,
+        "isFinal": true,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "hashCode",
+        "parameters": [],
+        "returnType": "int",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
+        "descriptor": "(Lcom/example/orders/domain/Money;)Lcom/example/orders/domain/Money;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "plus",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "com.example.orders.domain.Money"
+          }
+        ],
+        "returnType": "com.example.orders.domain.Money",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
+        "descriptor": "(I)Lcom/example/orders/domain/Money;",
+        "isAbstract": false,
+        "isFinal": false,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "times",
+        "parameters": [
+          {
+            "annotations": [],
+            "name": "arg0",
+            "type": "int"
+          }
+        ],
+        "returnType": "com.example.orders.domain.Money",
+        "visibility": "PUBLIC"
+      },
+      {
+        "annotations": [],
+        "descriptor": "()Ljava/lang/String;",
+        "isAbstract": false,
+        "isFinal": true,
+        "isStatic": false,
+        "isSynthetic": false,
+        "name": "toString",
+        "parameters": [],
+        "returnType": "java.lang.String",
+        "visibility": "PUBLIC"
+      }
+    ],
+    "name": {
+      "fqn": "com.example.orders.domain.Money",
+      "packageName": "com.example.orders.domain",
+      "simpleName": "Money"
+    },
+    "source": "PROJECT",
+    "superclass": "java.lang.Record",
+    "visibility": "PUBLIC"
+  }
+}

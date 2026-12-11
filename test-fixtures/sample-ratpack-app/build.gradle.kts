@@ -18,3 +18,9 @@ dependencies {
     // Guice for DI testing
     implementation("com.google.inject:guice:5.1.0")
 }
+
+// Pin the target JDK so the bytecode (and so the goldens, e.g. javac's lambda
+// numbering and member order) doesn't depend on whichever JDK runs Gradle.
+kotlin {
+    jvmToolchain(21)
+}

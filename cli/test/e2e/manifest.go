@@ -347,3 +347,57 @@ var micronautCases = []Case{
 	// Foundation: shared config / converter types with multiple dependents.
 	{Name: "mn_deps_foundation", Args: []string{"deps", "foundation"}},
 }
+
+// modernCases runs against test-fixtures/sample-modern-jvm-app: Java 25
+// bytecode (class-file version 69) mixed with Kotlin. Goldens live under
+// testdata/golden/modern/.
+//
+//nolint:revive // the long literal is fine — exhaustiveness matters more.
+var modernCases = []Case{
+	{Name: "modern_stats", Args: []string{"classes", "stats"}, BlankPaths: []string{
+		"scanDurationMs", "scannedAt", "libraryClassCount", "jdkClassCount", "classpathEntryCount",
+	}},
+	{Name: "modern_classes_list", Args: []string{"classes", "list"}},
+
+	// A record: superclass java.lang.Record and Comparable come from JDK classes
+	// that are read to complete the graph but never scanned.
+	{Name: "modern_show_record", Args: []string{"classes", "show", "com.example.orders.domain.Money"}},
+	// Sealed interface whose permitted subtypes are nested records.
+	{Name: "modern_impl_sealed", Args: []string{
+		"classes", "implementations", "com.example.orders.domain.PaymentMethod",
+	}},
+	// Exception hierarchy through a JDK superclass.
+	{Name: "modern_hierarchy_exception", Args: []string{
+		"classes", "hierarchy", "com.example.orders.exception.OrderNotFoundException",
+	}},
+
+	// Calls parsed from class-file version 69: a pattern-matching switch over a
+	// sealed type (record deconstruction, MatchException) and virtual threads.
+	{Name: "modern_calls_describe", Args: []string{
+		"calls", "com.example.orders.service.PaymentService", "--method", "describe",
+	}},
+	{Name: "modern_calls_payallpending", Args: []string{
+		"calls", "com.example.orders.service.OrderService", "--method", "payAllPending",
+	}},
+
+	// Xref of a Java record used from Java and from Kotlin (extension function).
+	{Name: "modern_xref_order", Args: []string{"xref", "com.example.orders.domain.Order"}},
+
+	// Direct and meta-annotation usages: @Command is itself @Audited.
+	{Name: "modern_annotations_audited", Args: []string{
+		"annotations", "usages", "com.example.orders.audit.Audited",
+	}},
+	{Name: "modern_methods_audited", Args: []string{
+		"methods", "search", "--annotation", "com.example.orders.audit.Audited",
+	}},
+
+	// Source lookup for classes not named after their file: a Kotlin file
+	// facade, a class sharing a file, a nested sealed-class object, and a
+	// nested Java record.
+	{Name: "modern_source_facade", Args: []string{"source", "show", "com.example.orders.report.ReportsKt"}},
+	{Name: "modern_source_shared_file", Args: []string{"source", "show", "com.example.orders.report.ReportRow"}},
+	{Name: "modern_source_nested_kotlin", Args: []string{"source", "show", "com.example.orders.report.ReportFormat$Csv"}},
+	{Name: "modern_source_nested_record", Args: []string{"source", "show", "com.example.orders.domain.PaymentMethod$Card"}},
+
+	{Name: "modern_deps_foundation", Args: []string{"deps", "foundation"}},
+}

@@ -14,60 +14,124 @@ class SourceJarExtractor {
     /**
      * Extracts source code for a specific class from a source JAR.
      *
+     * Candidates, in order:
+     * 1. `<package dir>/<sourceFileName>` when the bytecode's `SourceFile` attribute is
+     *    known. It names the file the class was really compiled from, which for Kotlin
+     *    often differs from the class name (`EmbeddedServerJvm.kt` holds the JVM
+     *    `actual class EmbeddedServer`; `FooKt` facades come from `Foo.kt`).
+     * 2. The conventional path (`com/example/MyClass.java`, then `.kt`), using the
+     *    outer class for inner classes.
+     *
+     * Each candidate is tried at its exact path, then anywhere else in the JAR, before the
+     * next candidate: under a source-set prefix, as Kotlin Multiplatform source JARs lay
+     * out files (`jvmMain/io/ktor/...`, `commonMain/...`), or with no package directories
+     * at all (`commonMain/ArgParser.kt` for `kotlinx.cli`). Those matches are accepted only
+     * if the file's `package` line is the class's package, and a JVM source set wins over a
+     * common one.
+     *
      * @param sourceJar The source JAR file
      * @param className Fully qualified class name (e.g., "com.example.MyClass")
+     * @param sourceFileName The class's `SourceFile` attribute (e.g., "MyClass.kt"), if known
      * @return The source code, or null if not found
      */
     fun extractSource(
         sourceJar: File,
         className: String,
+        sourceFileName: String? = null,
     ): String? {
         if (!sourceJar.exists()) {
             logger.warn("Source JAR does not exist: {}", sourceJar.absolutePath)
             return null
         }
 
-        val sourcePath = classToSourcePath(className)
-        val kotlinPath = classToKotlinPath(className)
+        val candidates = candidatePaths(className, sourceFileName)
+        val packageName = packageOf(className)
 
         return try {
             ZipFile(sourceJar).use { zip ->
-                // Try Java source first
-                zip.getEntry(sourcePath)?.let { entry ->
-                    logger.debug("Found Java source: {} in {}", sourcePath, sourceJar.name)
-                    return zip.getInputStream(entry).bufferedReader().use { it.readText() }
-                }
-
-                // Try Kotlin source
-                zip.getEntry(kotlinPath)?.let { entry ->
-                    logger.debug("Found Kotlin source: {} in {}", kotlinPath, sourceJar.name)
-                    return zip.getInputStream(entry).bufferedReader().use { it.readText() }
-                }
-
-                // For inner classes, try the outer class file
-                if (className.contains('$')) {
-                    val outerClassName = className.substringBefore('$')
-                    val outerPath = classToSourcePath(outerClassName)
-                    zip.getEntry(outerPath)?.let { entry ->
-                        logger.debug("Found outer class source for inner class: {} in {}", outerPath, sourceJar.name)
-                        return zip.getInputStream(entry).bufferedReader().use { it.readText() }
+                val entry =
+                    candidates.firstNotNullOfOrNull { candidate ->
+                        zip.getEntry(candidate) ?: findElsewhere(zip, candidate, packageName)
                     }
 
-                    val outerKotlinPath = classToKotlinPath(outerClassName)
-                    zip.getEntry(outerKotlinPath)?.let { entry ->
-                        logger.debug("Found outer Kotlin source for inner class: {} in {}", outerKotlinPath, sourceJar.name)
-                        return zip.getInputStream(entry).bufferedReader().use { it.readText() }
-                    }
+                if (entry == null) {
+                    logger.debug("Source not found for {} in {}", className, sourceJar.name)
+                    return null
                 }
 
-                logger.debug("Source not found for {} in {}", className, sourceJar.name)
-                null
+                logger.debug("Found source for {}: {} in {}", className, entry.name, sourceJar.name)
+                zip.getInputStream(entry).bufferedReader().use { it.readText() }
             }
         } catch (e: Exception) {
             logger.error("Error extracting source from {}: {}", sourceJar.absolutePath, e.message, e)
             null
         }
     }
+
+    /**
+     * The source paths a class may live at, most specific first. Inner classes
+     * (`Outer$Inner`) resolve to the outer class's file.
+     */
+    private fun candidatePaths(
+        className: String,
+        sourceFileName: String?,
+    ): List<String> {
+        val outerClass = className.substringBefore('$')
+        val packageDir = outerClass.substringBeforeLast('.', "").replace('.', '/')
+        val fromSourceFile =
+            sourceFileName
+                ?.takeIf { it.isNotBlank() && !it.contains('/') && !it.contains('\\') }
+                ?.let { if (packageDir.isEmpty()) it else "$packageDir/$it" }
+        return listOfNotNull(
+            fromSourceFile,
+            classToSourcePath(className),
+            classToKotlinPath(className),
+        ).distinct()
+    }
+
+    /**
+     * Finds a file named like [candidate] anywhere but its exact path, whose `package`
+     * line is [packageName]. Files at the candidate's path under a prefix (`jvmMain/` +
+     * candidate) come before files found by name alone, then a JVM source set before
+     * others, then the shortest path. The package check keeps a suffix match honest:
+     * `p/Foo.java` for default-package `Foo`, or `com/q/p/Foo.java` for `p.Foo`, is a
+     * different class.
+     */
+    private fun findElsewhere(
+        zip: ZipFile,
+        candidate: String,
+        packageName: String,
+    ): ZipEntry? {
+        val fileName = candidate.substringAfterLast('/')
+        return zip
+            .entries()
+            .asSequence()
+            .filter { !it.isDirectory && (it.name == fileName || it.name.endsWith("/$fileName")) }
+            .sortedWith(
+                compareBy<ZipEntry>(
+                    { if (it.name.endsWith("/$candidate")) 0 else 1 },
+                    { if (it.name.substringBefore('/').contains("jvm", ignoreCase = true)) 0 else 1 },
+                    { it.name.length },
+                ),
+            ).firstOrNull { declaredPackage(zip, it) == packageName }
+    }
+
+    private val packageLine = Regex("""^\s*package\s+([\w.`]+)""", RegexOption.MULTILINE)
+
+    /** The file's `package` declaration, or "" for the default package. */
+    private fun declaredPackage(
+        zip: ZipFile,
+        entry: ZipEntry,
+    ): String {
+        val text = zip.getInputStream(entry).bufferedReader().use { it.readText() }
+        return packageLine
+            .find(text)
+            ?.groupValues
+            ?.get(1)
+            ?.replace("`", "") ?: ""
+    }
+
+    private fun packageOf(className: String): String = className.substringBefore('$').substringBeforeLast('.', "")
 
     /**
      * Lists all source files in a source JAR.

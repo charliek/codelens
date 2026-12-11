@@ -1,0 +1,43 @@
+{
+  "directImplementations": [
+    {
+      "fieldCount": 1,
+      "fqn": "com.example.orders.domain.PaymentMethod$BankTransfer",
+      "isAbstract": false,
+      "isAnnotation": false,
+      "isEnum": false,
+      "isInterface": false,
+      "methodCount": 4,
+      "packageName": "com.example.orders.domain",
+      "simpleName": "BankTransfer",
+      "source": "PROJECT"
+    },
+    {
+      "fieldCount": 2,
+      "fqn": "com.example.orders.domain.PaymentMethod$Card",
+      "isAbstract": false,
+      "isAnnotation": false,
+      "isEnum": false,
+      "isInterface": false,
+      "methodCount": 5,
+      "packageName": "com.example.orders.domain",
+      "simpleName": "Card",
+      "source": "PROJECT"
+    },
+    {
+      "fieldCount": 2,
+      "fqn": "com.example.orders.domain.PaymentMethod$Wallet",
+      "isAbstract": false,
+      "isAnnotation": false,
+      "isEnum": false,
+      "isInterface": false,
+      "methodCount": 5,
+      "packageName": "com.example.orders.domain",
+      "simpleName": "Wallet",
+      "source": "PROJECT"
+    }
+  ],
+  "indirectImplementations": [],
+  "targetClass": "com.example.orders.domain.PaymentMethod",
+  "totalCount": 3
+}

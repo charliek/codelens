@@ -1,0 +1,125 @@
+{
+  "annotationFqn": "com.example.orders.audit.Audited",
+  "appliedFilter": {
+    "includeLibraries": false,
+    "scope": "ALL"
+  },
+  "countsByTarget": {
+    "CLASS": 1,
+    "METHOD": 4
+  },
+  "page": 0,
+  "pageSize": 50,
+  "totalCount": 5,
+  "totalPages": 1,
+  "usages": [
+    {
+      "annotation": {
+        "parameters": {
+          "action": {
+            "kind": "STRING",
+            "value": "command"
+          },
+          "sensitive": {
+            "kind": "BOOLEAN",
+            "value": "false"
+          }
+        },
+        "type": "com.example.orders.audit.Audited"
+      },
+      "classFqn": "com.example.orders.audit.Command",
+      "classSimpleName": "Command",
+      "packageName": "com.example.orders.audit",
+      "source": "PROJECT",
+      "target": "CLASS"
+    },
+    {
+      "annotation": {
+        "parameters": {
+          "action": {
+            "kind": "STRING",
+            "value": "report"
+          },
+          "sensitive": {
+            "kind": "BOOLEAN",
+            "value": "false"
+          }
+        },
+        "type": "com.example.orders.audit.Audited"
+      },
+      "classFqn": "com.example.orders.report.ReportService",
+      "classSimpleName": "ReportService",
+      "descriptor": "(Ljava/util/List;Lcom/example/orders/report/ReportFormat;)Ljava/lang/String;",
+      "method": "render",
+      "packageName": "com.example.orders.report",
+      "source": "PROJECT",
+      "target": "METHOD"
+    },
+    {
+      "annotation": {
+        "parameters": {
+          "action": {
+            "kind": "STRING",
+            "value": "command"
+          },
+          "sensitive": {
+            "kind": "BOOLEAN",
+            "value": "false"
+          }
+        },
+        "type": "com.example.orders.audit.Audited"
+      },
+      "classFqn": "com.example.orders.service.OrderService",
+      "classSimpleName": "OrderService",
+      "descriptor": "(Ljava/lang/String;)Lcom/example/orders/domain/Order;",
+      "method": "pay",
+      "packageName": "com.example.orders.service",
+      "source": "PROJECT",
+      "target": "METHOD"
+    },
+    {
+      "annotation": {
+        "parameters": {
+          "action": {
+            "kind": "STRING",
+            "value": "bulk-pay"
+          },
+          "sensitive": {
+            "kind": "BOOLEAN",
+            "value": "false"
+          }
+        },
+        "type": "com.example.orders.audit.Audited"
+      },
+      "classFqn": "com.example.orders.service.OrderService",
+      "classSimpleName": "OrderService",
+      "descriptor": "(Ljava/lang/String;)Ljava/util/List;",
+      "method": "payAllPending",
+      "packageName": "com.example.orders.service",
+      "source": "PROJECT",
+      "target": "METHOD"
+    },
+    {
+      "annotation": {
+        "parameters": {
+          "action": {
+            "kind": "STRING",
+            "value": "charge"
+          },
+          "sensitive": {
+            "kind": "BOOLEAN",
+            "value": "true"
+          }
+        },
+        "type": "com.example.orders.audit.Audited"
+      },
+      "classFqn": "com.example.orders.service.PaymentService",
+      "classSimpleName": "PaymentService",
+      "descriptor": "(Lcom/example/orders/domain/PaymentMethod;Lcom/example/orders/domain/Money;)Lcom/example/orders/domain/Money;",
+      "method": "fee",
+      "packageName": "com.example.orders.service",
+      "source": "PROJECT",
+      "target": "METHOD"
+    }
+  ]
+}
