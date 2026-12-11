@@ -146,13 +146,13 @@ The CLI uses this directory verbatim (Go does NOT use `os.UserCacheDir()` on mac
 
 ## Version Management
 
-Version is defined in `version.txt` at the repository root. Both Gradle and the Go CLI's `go generate` step read it; a copy lives at `cli/internal/version/version.txt` (gitignored — regenerated each build). The release workflow overwrites `version.txt` from the git tag before building, so released artifacts always match the tag.
+Version is defined in `version.txt` at the repository root. Both Gradle and the Go CLI's `go generate` step read it; a copy lives at `cli/internal/version/version.txt` (gitignored — regenerated each build). Releases bump it locally before tagging (below), and the release workflow fails if it doesn't match the tag, so released artifacts always match the tag.
 
-The Claude Code plugin manifest `.claude-plugin/plugin.json` also hardcodes the version, and Claude Code reads it straight from the committed default branch (not from a build artifact). The release workflow's `sync-version` job commits `version.txt` and `.claude-plugin/plugin.json` back to `main` from the tag after each release (idempotent), keeping the plugin version in lockstep so installers see the update. `scripts/set-version.sh X.Y.Z` is the underlying tool for setting both locally.
+The Claude Code plugin manifest `.claude-plugin/plugin.json` also hardcodes the version, and Claude Code reads it straight from the committed default branch (not from a build artifact). `/release-workflows:release` runs `scripts/release/update-version.sh X.Y.Z` (which delegates to `scripts/set-version.sh`) to bump both files in a `chore(version)` commit before tagging, so `main` carries the released version before the workflow fires; the workflow's "Verify version files match tag" step is the safety net. CI never pushes version files back to `main`.
 
 ## Releases
 
-Tag-driven via GoReleaser. `/release:release` pushes a `vX.Y.Z` tag → `.github/workflows/release.yaml` builds the server JAR (Gradle) and the Go binaries (darwin/linux × amd64/arm64), bundles the JAR into each archive, publishes a GitHub Release, and pushes a Homebrew formula to `charliek/homebrew-tap` (needs the `HOMEBREW_TAP_TOKEN` secret). A follow-up `sync-version` job then commits `version.txt` and `.claude-plugin/plugin.json` back to `main` from the tag so the committed (installer-facing) versions match the release. Config: `.goreleaser.yaml`. Docs deploy separately via `.github/workflows/docs.yml` (Zensical → GitHub Pages).
+Tag-driven via GoReleaser; see `RELEASING.md` for the full flow. `/release-workflows:release` commits the changelog and version bump, tags `vX.Y.Z` and pushes → `.github/workflows/release.yaml` runs `ci-gate` (waits for `ci-success` on the tagged commit) → `release` (builds the server JAR and the Go binaries for darwin/linux × amd64/arm64; GoReleaser publishes the GitHub Release with tarballs bundling the JAR, `.deb` and Arch `.pkg.tar.zst` packages, and pushes the Homebrew formula to `charliek/homebrew-tap` with a release-bot App token) → `apt-dispatch` (has `charliek/apt-charliek` republish the apt repo and the stridelabs pacman repo). Config: `.goreleaser.yaml`. Docs deploy separately via `.github/workflows/docs.yml` (Zensical → GitHub Pages).
 
 ## Server JAR discovery
 
