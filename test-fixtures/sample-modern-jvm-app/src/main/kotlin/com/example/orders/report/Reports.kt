@@ -24,4 +24,4 @@ fun Order.toRow(): ReportRow = ReportRow(id(), customerId(), total(), status())
 
 fun summarize(orders: List<Order>): Map<OrderStatus, Int> = orders.groupingBy { it.status() }.eachCount()
 
-fun grandTotal(orders: List<Order>): Money = orders.map { it.total() }.fold(Money.ZERO_USD, Money::plus)
+fun grandTotal(orders: List<Order>): Money = orders.map { it.total() }.reduceOrNull(Money::plus) ?: Money.ZERO_USD

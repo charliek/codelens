@@ -53,6 +53,8 @@ func TestJavaMajorFromVMName(t *testing.T) {
 		"graalvm-community-java21":    21,
 		"temurin-21-jdk-amd64":        21, // Linux flat layout
 		"java-21-openjdk-amd64":       21, // Linux Debian-style
+		"java-25-openjdk":             25, // Arch (jre25-openjdk-headless, jdk25-openjdk)
+		"java-27-openjdk":             27, // Arch's latest (jre-openjdk-headless)
 		"21.0.9-amzn":                 21, // raw SDKMAN-style (no vendor prefix)
 		"25-amzn":                     25,
 		"notajdk":                     0,

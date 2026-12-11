@@ -8,7 +8,7 @@ public record Order(String id, String customerId, List<OrderLine> lines, OrderSt
     }
 
     public Money total() {
-        return lines.stream().map(OrderLine::subtotal).reduce(Money.ZERO_USD, Money::plus);
+        return lines.stream().map(OrderLine::subtotal).reduce(Money::plus).orElse(Money.ZERO_USD);
     }
 
     /** First and last lines via the Java 21 SequencedCollection API. */

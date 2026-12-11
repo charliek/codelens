@@ -68,6 +68,41 @@ nfpms:
       # (built by the release workflow's Gradle step before GoReleaser runs).
       - src: server/app/build/libs/codelens-server-all.jar
         dst: /usr/local/libexec/codelens-server-all.jar
+        # Pin the mode: nfpm copies the build file's, which is 0600 under a
+        # umask of 077, leaving the JAR readable only by root.
+        file_info:
+          mode: 0644
+
+  # Arch Linux / Omarchy package, published to the stridelabs pacman repo
+  # (pkgs.stridelabs.ai) by apt-charliek. File name is the conventional
+  # codelens-<version>-1-<x86_64|aarch64>.pkg.tar.zst. Arch keeps packages out
+  # of /usr/local and puts a package's private files under /usr/lib/<pkg>, so
+  # the binary is /usr/bin/codelens and the JAR /usr/lib/codelens/, which
+  # jar.go's packagedJARs() checks. Like the .deb, no hard JDK dependency:
+  # engineers usually have a mise/SDKMAN JDK the CLI finds, so a system JRE
+  # would go unused. The JDK is an optional dependency instead (pacman prints
+  # it on install); Arch's OpenJDKs install under /usr/lib/jvm/java-<N>-openjdk,
+  # where the CLI also finds them.
+  - id: codelens-arch
+    package_name: codelens
+    file_name_template: "{{ .ConventionalFileName }}"
+    vendor: charliek
+    homepage: "https://github.com/charliek/codelens"
+    maintainer: "Charlie Knudsen <charlie.knudsen@gmail.com>"
+    description: "Analyze JVM codebases (Java & Kotlin): classes, methods, calls, xref, dependencies and source"
+    license: "Apache-2.0"
+    formats:
+      - archlinux
+    bindir: /usr/bin
+    ids:
+      - codelens
+    suggests:
+      - "jre25-openjdk-headless: JDK 25+ to run the server, if mise/SDKMAN doesn't provide one"
+    contents:
+      - src: server/app/build/libs/codelens-server-all.jar
+        dst: /usr/lib/codelens/codelens-server-all.jar
+        file_info:
+          mode: 0644
 
 brews:
   - name: codelens

@@ -84,6 +84,12 @@ func javaVMDirs() []string {
 	return nil
 }
 
+// JavaSearchLocations names where JDK discovery looks on this OS, for error
+// messages: the version managers, then the system JDK directories.
+func JavaSearchLocations() string {
+	return strings.Join(append([]string{"SDKMAN", "mise", "Homebrew"}, javaVMDirs()...), ", ")
+}
+
 // javaVMResolveHome returns the JAVA_HOME for an install dir under one of
 // javaVMDirs(): on macOS the path is `<dir>/Contents/Home`; on Linux it's
 // `<dir>` directly. Returns "" if neither location has bin/java.

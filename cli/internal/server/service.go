@@ -264,6 +264,11 @@ func (s *Service) buildCommand(opts StartOptions, mode state.ServerMode, port in
 			return nil, errors.New("server JAR not found (set CODELENS_SERVER_JAR, build with ./gradlew :server:app:shadowJar, or pass --server-jar)")
 		}
 		java, serverMajor := s.resolveServerJava()
+		if java == "java" {
+			if _, err := exec.LookPath("java"); err != nil {
+				return nil, noServerJavaError()
+			}
+		}
 		s.warnIfTargetNewerThanServer(opts.ProjectPath, serverMajor)
 		args := append(append([]string{}, s.Settings.JavaOpts...),
 			"-jar", jar,
@@ -277,6 +282,18 @@ func (s *Service) buildCommand(opts StartOptions, mode state.ServerMode, port in
 		return exec.Command(java, args...), nil
 	}
 	return nil, fmt.Errorf("unknown server mode: %s", mode)
+}
+
+// noServerJavaError explains that no JVM can run the server JAR, and how to
+// provide one, instead of surfacing exec's "java: executable file not found".
+func noServerJavaError() error {
+	return fmt.Errorf(
+		"no Java %d+ found to run the codelens server (searched CODELENS_JAVA_HOME, %s, JAVA_HOME, PATH); "+
+			"install one with `mise use -g java@corretto-%d` or SDKMAN (`sdk list java`, then `sdk install java <%d.x id>`) "+
+			"(or a system package: `sudo pacman -S jre%d-openjdk-headless`, `sudo apt install openjdk-%d-jre-headless`, "+
+			"`brew install openjdk@%d`), or set CODELENS_JAVA_HOME",
+		settings.ServerJavaFloor, settings.JavaSearchLocations(),
+		settings.ServerJavaFloor, settings.ServerJavaFloor, settings.ServerJavaFloor, settings.ServerJavaFloor, settings.ServerJavaFloor)
 }
 
 // noteWriter is the destination for one-line informational `note:` lines
@@ -329,9 +346,7 @@ func (s *Service) resolveProjectJava(projectPath string) (string, error) {
 		if list := settings.InstalledJavaSummaries(); len(list) > 0 {
 			return "", fmt.Errorf("%s; installed JDKs: %s", base, strings.Join(list, ", "))
 		}
-		return "", fmt.Errorf(
-			"%s; no JDKs found on this machine (searched SDKMAN, Homebrew, /Library/Java/JavaVirtualMachines, mise)",
-			base)
+		return "", fmt.Errorf("%s; no JDKs found on this machine (searched %s)", base, settings.JavaSearchLocations())
 	}
 
 	hint := ""

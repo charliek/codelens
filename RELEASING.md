@@ -45,14 +45,18 @@ That's it. Everything else is automatic.
        - Tarballs each as `codelens_<os>_<arch>.tar.gz`, bundling the
          server JAR (`codelens-server-all.jar`) flattened to the archive
          root
-       - Uploads tarballs + `checksums.txt` to the GitHub Release
+       - Builds `codelens_<version>_<amd64|arm64>.deb` and
+         `codelens-<version>-1-<x86_64|aarch64>.pkg.tar.zst` (Arch) with
+         nfpm, each bundling the JAR
+       - Uploads tarballs, packages + `checksums.txt` to the GitHub Release
        - Auto-generates release notes from commits
        - Pushes `Formula/codelens.rb` to `charliek/homebrew-tap` using
          the App-minted token (replaces the legacy `HOMEBREW_TAP_TOKEN`
          PAT)
    - **`apt-dispatch`**: after `release` succeeds, fires a `repository_dispatch`
      at `charliek/apt-charliek` so it republishes the apt index with the new
-     `.deb`s (skips prereleases; self-heals if a dispatch is missed)
+     `.deb`s and the stridelabs pacman repo with the new `.pkg.tar.zst`s
+     (skips prereleases; self-heals if a dispatch is missed)
 
 The maintainer runs step 1; everything else is automated.
 

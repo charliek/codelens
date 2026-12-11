@@ -57,20 +57,23 @@ func TestFindServerJAR_HomeFallback(t *testing.T) {
 	}
 }
 
-func TestLibexecJAR_PackagedLayout(t *testing.T) {
-	// Homebrew/manual layout: <prefix>/bin/codelens + <prefix>/libexec/...jar.
+func TestPackagedJARs_Layouts(t *testing.T) {
+	// Homebrew/.deb/manual layout: <prefix>/bin/codelens + <prefix>/libexec/...jar,
+	// then the Arch layout: /usr/bin/codelens + /usr/lib/codelens/...jar.
 	tmp := t.TempDir()
 	bin := filepath.Join(tmp, "bin", "codelens")
-	jar := filepath.Join(tmp, "libexec", "codelens-server-all.jar")
-	writeFile(t, bin, "")
-	writeFile(t, jar, "")
-
-	got := libexecJAR(bin)
-	if filepath.Clean(got) != filepath.Clean(jar) {
-		t.Fatalf("libexecJAR(%s) = %s, want %s", bin, got, jar)
+	want := []string{
+		filepath.Join(tmp, "libexec", "codelens-server-all.jar"),
+		filepath.Join(tmp, "lib", "codelens", "codelens-server-all.jar"),
 	}
-	if !fileExists(got) {
-		t.Errorf("expected resolved libexec jar to exist at %s", got)
+	got := packagedJARs(bin)
+	if len(got) != len(want) {
+		t.Fatalf("packagedJARs(%s) = %v, want %v", bin, got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("packagedJARs(%s)[%d] = %s, want %s", bin, i, got[i], want[i])
+		}
 	}
 }
 

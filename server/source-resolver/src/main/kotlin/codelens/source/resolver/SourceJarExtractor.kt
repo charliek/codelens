@@ -22,11 +22,12 @@ class SourceJarExtractor {
      * 2. The conventional path (`com/example/MyClass.java`, then `.kt`), using the
      *    outer class for inner classes.
      *
-     * Each candidate is tried at the JAR root, then under a source-set prefix, as Kotlin
-     * Multiplatform source JARs lay out files (`jvmMain/io/ktor/...`, `commonMain/...`);
-     * a JVM source set wins over a common one. As a last resort — some source JARs drop
-     * the package directories (`commonMain/ArgParser.kt` for `kotlinx.cli`) — a file
-     * with the candidate's name anywhere is accepted if its `package` line matches.
+     * Each candidate is tried at its exact path, then anywhere else in the JAR, before the
+     * next candidate: under a source-set prefix, as Kotlin Multiplatform source JARs lay
+     * out files (`jvmMain/io/ktor/...`, `commonMain/...`), or with no package directories
+     * at all (`commonMain/ArgParser.kt` for `kotlinx.cli`). Those matches are accepted only
+     * if the file's `package` line is the class's package, and a JVM source set wins over a
+     * common one.
      *
      * @param sourceJar The source JAR file
      * @param className Fully qualified class name (e.g., "com.example.MyClass")
@@ -44,13 +45,14 @@ class SourceJarExtractor {
         }
 
         val candidates = candidatePaths(className, sourceFileName)
+        val packageName = packageOf(className)
 
         return try {
             ZipFile(sourceJar).use { zip ->
                 val entry =
                     candidates.firstNotNullOfOrNull { candidate ->
-                        zip.getEntry(candidate) ?: findUnderSourceSetPrefix(zip, candidate)
-                    } ?: findByFileNameAndPackage(zip, candidates, packageOf(className))
+                        zip.getEntry(candidate) ?: findElsewhere(zip, candidate, packageName)
+                    }
 
                 if (entry == null) {
                     logger.debug("Source not found for {} in {}", className, sourceJar.name)
@@ -88,60 +90,45 @@ class SourceJarExtractor {
     }
 
     /**
-     * Finds [candidate] nested under a leading directory (e.g. `jvmMain/`), preferring
-     * a JVM source set, then the shortest prefix, so `jvmMain/` beats `commonMain/`.
+     * Finds a file named like [candidate] anywhere but its exact path, whose `package`
+     * line is [packageName]. Files at the candidate's path under a prefix (`jvmMain/` +
+     * candidate) come before files found by name alone, then a JVM source set before
+     * others, then the shortest path. The package check keeps a suffix match honest:
+     * `p/Foo.java` for default-package `Foo`, or `com/q/p/Foo.java` for `p.Foo`, is a
+     * different class.
      */
-    private fun findUnderSourceSetPrefix(
+    private fun findElsewhere(
         zip: ZipFile,
         candidate: String,
+        packageName: String,
     ): ZipEntry? {
-        val suffix = "/$candidate"
+        val fileName = candidate.substringAfterLast('/')
         return zip
             .entries()
             .asSequence()
-            .filter { !it.isDirectory && it.name.endsWith(suffix) }
-            .minWithOrNull(
+            .filter { !it.isDirectory && (it.name == fileName || it.name.endsWith("/$fileName")) }
+            .sortedWith(
                 compareBy<ZipEntry>(
+                    { if (it.name.endsWith("/$candidate")) 0 else 1 },
                     { if (it.name.substringBefore('/').contains("jvm", ignoreCase = true)) 0 else 1 },
                     { it.name.length },
                 ),
-            )
+            ).firstOrNull { declaredPackage(zip, it) == packageName }
     }
 
-    /**
-     * Finds a file named like one of [candidates] at any depth whose `package`
-     * declaration is [packageName], for source JARs laid out without package dirs.
-     */
-    private fun findByFileNameAndPackage(
+    private val packageLine = Regex("""^\s*package\s+([\w.`]+)""", RegexOption.MULTILINE)
+
+    /** The file's `package` declaration, or "" for the default package. */
+    private fun declaredPackage(
         zip: ZipFile,
-        candidates: List<String>,
-        packageName: String,
-    ): ZipEntry? {
-        val packageLine = Regex("""^\s*package\s+([\w.`]+)""", RegexOption.MULTILINE)
-        for (fileName in candidates.map { it.substringAfterLast('/') }.distinct()) {
-            val match =
-                zip
-                    .entries()
-                    .asSequence()
-                    .filter { !it.isDirectory && (it.name == fileName || it.name.endsWith("/$fileName")) }
-                    .sortedWith(
-                        compareBy<ZipEntry>(
-                            { if (it.name.substringBefore('/').contains("jvm", ignoreCase = true)) 0 else 1 },
-                            { it.name.length },
-                        ),
-                    ).firstOrNull { entry ->
-                        val text = zip.getInputStream(entry).bufferedReader().use { it.readText() }
-                        val declared =
-                            packageLine
-                                .find(text)
-                                ?.groupValues
-                                ?.get(1)
-                                ?.replace("`", "") ?: ""
-                        declared == packageName
-                    }
-            if (match != null) return match
-        }
-        return null
+        entry: ZipEntry,
+    ): String {
+        val text = zip.getInputStream(entry).bufferedReader().use { it.readText() }
+        return packageLine
+            .find(text)
+            ?.groupValues
+            ?.get(1)
+            ?.replace("`", "") ?: ""
     }
 
     private fun packageOf(className: String): String = className.substringBefore('$').substringBeforeLast('.', "")

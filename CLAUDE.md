@@ -162,7 +162,7 @@ The Go CLI finds `codelens-server-all.jar` in this priority order (`cli/internal
 2. `CODELENS_SERVER_JAR` env var
 3. `$CODELENS_REPO_PATH/server/app/build/libs/codelens-server-all.jar`
 4. Walked-up repo root (presence of `gradlew` + `settings.gradle.kts`)
-5. `../libexec/codelens-server-all.jar` relative to the resolved binary (Homebrew / packaged install)
+5. `../libexec/codelens-server-all.jar` relative to the resolved binary (Homebrew / `.deb`), then `../lib/codelens/codelens-server-all.jar` (Arch package)
 6. `~/.codelens/codelens-server-all.jar` (installed-binary convention)
 
 This lets the binary work in three modes: dev (inside the repo), env-var override, or packaged install (Homebrew, or `codelens` on PATH + JAR in `~/.codelens/`).

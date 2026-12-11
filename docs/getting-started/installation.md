@@ -15,11 +15,72 @@ This installs the `codelens` binary and the server JAR. The CLI finds the JAR
 automatically (it sits next to the binary — see
 [Server & JAR Discovery](../concepts/discovery.md)).
 
+## Linux packages
+
+=== "Ubuntu / Pop!_OS (apt)"
+
+    On 24.04+ (`amd64`, `arm64`), from the
+    [apt-charliek](https://github.com/charliek/apt-charliek) repo:
+
+    ```bash
+    sudo install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL https://apt.stridelabs.ai/pubkey.gpg | \
+      sudo tee /etc/apt/keyrings/apt-charliek.gpg > /dev/null
+    echo 'deb [signed-by=/etc/apt/keyrings/apt-charliek.gpg] https://apt.stridelabs.ai noble main' | \
+      sudo tee /etc/apt/sources.list.d/apt-charliek.list
+    sudo apt update && sudo apt install codelens
+    ```
+
+=== "Arch Linux / Omarchy (pacman)"
+
+    On `x86_64` and `aarch64`, from the stridelabs pacman repo. Add the repo once:
+
+    ```bash
+    # One-time: add the stridelabs pacman repo
+    curl -fsSL https://pkgs.stridelabs.ai/pubkey.asc | sudo pacman-key --add -
+    FPR=$(curl -fsSL https://pkgs.stridelabs.ai/pubkey.asc | gpg --show-keys --with-colons | awk -F: '/^fpr:/ { print $10; exit }')
+    sudo pacman-key --lsign-key "$FPR"
+    printf '[stridelabs]\nServer = https://pkgs.stridelabs.ai/arch/$arch\n' | \
+      sudo tee /etc/pacman.d/stridelabs.conf >/dev/null
+    grep -qxF 'Include = /etc/pacman.d/stridelabs.conf' /etc/pacman.conf || \
+      printf '\nInclude = /etc/pacman.d/stridelabs.conf\n' | sudo tee -a /etc/pacman.conf >/dev/null
+    ```
+
+    Then install. On Omarchy, use `omarchy update` rather than `pacman -Syu`
+    (Omarchy blocks a direct upgrade):
+
+    ```bash
+    omarchy update && omarchy pkg add codelens
+    ```
+
+    On plain Arch:
+
+    ```bash
+    sudo pacman -Syu codelens
+    ```
+
+    Omarchy rewrites `/etc/pacman.conf` when you switch channels, dropping the
+    `Include` line;
+    [apt-charliek](https://github.com/charliek/apt-charliek#arch-linux--omarchy-pkgsstridelabsai)
+    has a hook that puts it back.
+
+Neither package depends on a JDK: engineers usually have one from mise or
+SDKMAN already. If you don't, install one as below, or a system JRE
+(`openjdk-25-jre-headless` on apt, `jre25-openjdk-headless` on Arch), which
+codelens finds in `/usr/lib/jvm`.
+
 ## Provide a JDK 25+
 
 The server needs a JDK 25 or newer at runtime. codelens auto-discovers JDKs from
-**SDKMAN** and **Homebrew** and runs the server on the newest it finds in the
-supported range (25–27). Install one if you don't have it:
+**mise**, **SDKMAN**, **Homebrew** and `/usr/lib/jvm` (Linux) and runs the
+server on the newest it finds in the supported range (25–27). Install one if you
+don't have it:
+
+=== "mise"
+
+    ```bash
+    mise use -g java@corretto-25
+    ```
 
 === "SDKMAN"
 
@@ -84,7 +145,7 @@ server JAR discoverable in one of these ways:
 
 | Method | How |
 |--------|-----|
-| Alongside the binary | Place `codelens-server-all.jar` in `../libexec/` relative to the binary |
+| Alongside the binary | Place `codelens-server-all.jar` in `../libexec/` (or `../lib/codelens/`) relative to the binary |
 | Home directory | Place it at `~/.codelens/codelens-server-all.jar` |
 | Environment variable | `export CODELENS_SERVER_JAR=/path/to/codelens-server-all.jar` |
 

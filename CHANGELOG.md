@@ -13,6 +13,24 @@ Breaking:
   array order differs, so consumers that matched by position should match by
   name.
 
+Distribution:
+- **Arch Linux / Omarchy package.** Releases now also build
+  `codelens-<version>-1-<x86_64|aarch64>.pkg.tar.zst`, published to the
+  stridelabs pacman repo (`pkgs.stridelabs.ai`) by apt-charliek: install with
+  `omarchy pkg add codelens` or `pacman -S codelens`. It installs
+  `/usr/bin/codelens` and `/usr/lib/codelens/codelens-server-all.jar`, which
+  the CLI now also checks. Like the `.deb` it has no hard JDK dependency (a
+  mise/SDKMAN JDK is the usual source); `jre25-openjdk-headless` is listed as
+  optional. Verified by installing in an `archlinux` container with a mise
+  JDK, Arch's JDK 25, and its JDK 27.
+- The `.deb` and Arch packages pin the server JAR to mode `0644`; it inherited
+  the build file's mode, so a build under a `077` umask shipped a JAR only
+  root could read.
+- With no JDK to run the server, `codelens start` says what to install instead
+  of failing with exec's `"java": executable file not found`. The "no JDKs
+  found" message names the directory searched on this OS (`/usr/lib/jvm` on
+  Linux) instead of always the macOS one.
+
 Fixes:
 - Decompiling library classes with no source JAR always failed with "No output
   produced" (CFR's `jarfilter` was given a path instead of a class-name regex,

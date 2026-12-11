@@ -154,7 +154,7 @@ class SourceJarExtractorTest {
 
     @Test
     fun `extractSource finds Kotlin Multiplatform source under a source-set prefix`() {
-        val sourceContent = "class NettyApplicationEngine"
+        val sourceContent = "package io.ktor.server.netty\n\nclass NettyApplicationEngine"
         val jar =
             createTestJar(
                 "jvmMain/io/ktor/server/netty/NettyApplicationEngine.kt" to sourceContent,
@@ -169,16 +169,16 @@ class SourceJarExtractorTest {
     fun `extractSource prefers a JVM source set over a common one`() {
         val jar =
             createTestJar(
-                "commonMain/com/example/Thing.kt" to "common",
-                "jvmMain/com/example/Thing.kt" to "jvm",
+                "commonMain/com/example/Thing.kt" to "package com.example\n// common",
+                "jvmMain/com/example/Thing.kt" to "package com.example\n// jvm",
             )
 
-        assertEquals("jvm", extractor.extractSource(jar, "com.example.Thing"))
+        assertEquals("package com.example\n// jvm", extractor.extractSource(jar, "com.example.Thing"))
     }
 
     @Test
     fun `extractSource uses the SourceFile name when it differs from the class`() {
-        val sourceContent = "class EmbeddedServer"
+        val sourceContent = "package io.ktor.server.engine\n\nactual class EmbeddedServer"
         val jar =
             createTestJar(
                 "jvmMain/io/ktor/server/engine/EmbeddedServerJvm.kt" to sourceContent,
@@ -193,16 +193,42 @@ class SourceJarExtractorTest {
 
     @Test
     fun `extractSource prefers the SourceFile over a same-named expect declaration`() {
+        val actual = "package io.ktor.server.engine\n\nactual class EmbeddedServer"
         val jar =
             createTestJar(
-                "commonMain/io/ktor/server/engine/EmbeddedServer.kt" to "expect class EmbeddedServer",
-                "jvmMain/io/ktor/server/engine/EmbeddedServerJvm.kt" to "actual class EmbeddedServer",
+                "commonMain/io/ktor/server/engine/EmbeddedServer.kt" to "package io.ktor.server.engine\n\nexpect class EmbeddedServer",
+                "jvmMain/io/ktor/server/engine/EmbeddedServerJvm.kt" to actual,
             )
 
-        assertEquals(
-            "actual class EmbeddedServer",
-            extractor.extractSource(jar, "io.ktor.server.engine.EmbeddedServer", "EmbeddedServerJvm.kt"),
-        )
+        assertEquals(actual, extractor.extractSource(jar, "io.ktor.server.engine.EmbeddedServer", "EmbeddedServerJvm.kt"))
+    }
+
+    @Test
+    fun `extractSource prefers a SourceFile without package dirs over a conventional expect`() {
+        // The actual sits outside any package directory; the expect sits at the
+        // conventional path. The SourceFile candidate must win before falling back.
+        val actual = "package p\n\nactual class Thing"
+        val jar =
+            createTestJar(
+                "jvmMain/ThingJvm.kt" to actual,
+                "commonMain/p/Thing.kt" to "package p\n\nexpect class Thing",
+            )
+
+        assertEquals(actual, extractor.extractSource(jar, "p.Thing", "ThingJvm.kt"))
+    }
+
+    @Test
+    fun `extractSource does not take another package's file for a default-package class`() {
+        val jar = createTestJar("p/Foo.java" to "package p;\n\npublic class Foo {}")
+
+        assertNull(extractor.extractSource(jar, "Foo"))
+    }
+
+    @Test
+    fun `extractSource does not take a file whose package only ends like the class's`() {
+        val jar = createTestJar("com/q/p/Foo.java" to "package com.q.p;\n\npublic class Foo {}")
+
+        assertNull(extractor.extractSource(jar, "p.Foo"))
     }
 
     @Test

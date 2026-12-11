@@ -158,7 +158,7 @@ jobs:
   # hits a real tag. Mirrors prox's release-snapshot job, adapted to build the JAR
   # first (codelens is a Gradle+Go hybrid, not pure Go like prox).
   release-snapshot:
-    name: GoReleaser snapshot (deb validation)
+    name: GoReleaser snapshot (deb + Arch validation)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -203,4 +203,28 @@ jobs:
             # Binary + bundled server JAR must land at the paths jar.go discovery expects.
             dpkg-deb --contents "$deb" | grep -q ' \./usr/local/bin/codelens$'
             dpkg-deb --contents "$deb" | grep -q ' \./usr/local/libexec/codelens-server-all.jar$'
+            # World-readable, or only root can start the server.
+            dpkg-deb --contents "$deb" | grep -q '^-rw-r--r-- .* \./usr/local/libexec/codelens-server-all.jar$'
+          done
+
+      - name: Validate the Arch packages
+        run: |
+          set -e
+          for arch in x86_64 aarch64; do
+            pkg=$(ls dist/codelens-[0-9]*-${arch}.pkg.tar.zst 2>/dev/null | head -1)
+            [ -n "$pkg" ] || { echo "no $arch Arch package produced"; ls -la dist/; exit 1; }
+            echo "=== validating $pkg ==="
+            info=$(tar --zstd -xOf "$pkg" .PKGINFO)
+            echo "$info"
+            echo "$info" | grep -qx 'pkgname = codelens'
+            echo "$info" | grep -qx "arch = ${arch}"
+            # No hard JDK dependency (mise/SDKMAN usually provide one), only an optional one.
+            ! echo "$info" | grep -q '^depend = '
+            echo "$info" | grep -q '^optdepend = jre25-openjdk-headless'
+            files=$(tar --zstd -tf "$pkg")
+            # Binary + bundled server JAR must land at the paths jar.go discovery expects.
+            echo "$files" | grep -qx 'usr/bin/codelens'
+            echo "$files" | grep -qx 'usr/lib/codelens/codelens-server-all.jar'
+            tar --zstd -tvf "$pkg" | grep -q '^-rw-r--r-- .* usr/lib/codelens/codelens-server-all.jar$'
+            ! echo "$files" | grep -q '^usr/local/'
           done

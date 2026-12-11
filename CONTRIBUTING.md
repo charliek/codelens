@@ -10,7 +10,7 @@ You need these on your machine:
 
 - **JDK 25** (the repo pins Corretto 25: `java = "corretto-25"` in `.mise.toml`
   and `java=25.0.5.1.2-amzn` in `.sdkmanrc`). With mise, `mise install` in the
-  repo root provides it; with SDKMAN, `sdk env` does. Otherwise install any
+  repo root provides it; with SDKMAN, `sdk env install` then `sdk env`. Otherwise install any
   JDK 25 distribution and point `JAVA_HOME` at it.
 - **[mise](https://mise.jdx.dev/)** to manage the JDK, Go, golangci-lint and
   Python versions (`go = "1.27"`, `golangci-lint = "2.16.0"` — see `.mise.toml`).
