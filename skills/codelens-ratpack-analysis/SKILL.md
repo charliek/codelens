@@ -1,20 +1,14 @@
 ---
 name: codelens-ratpack-analysis
 description: |
-  Use this skill for any request to examine, search, inventory, count, or map an existing
-  Ratpack codebase, or to scope, size, order, or estimate the effort of migrating one off
-  Ratpack onto another JVM framework (Spring, Micronaut, Helidon, etc.). It covers:
-  finding route handlers and Chain routing, building a route inventory, measuring
-  Promise/Blocking.get/fork/async usage, spotting handlers that block the compute thread,
-  locating Guice modules and Registry bindings, and listing external integrations. Ratpack
-  hides handlers and routes inside lambdas, invokedynamic, and bytecode that plain grep and
-  generic search miss, so reach for this skill even when the request sounds like a simple
-  "find the handlers," "count the Promise usage," or grep-style lookup over the code. Skip
-  it for writing or scaffolding new Ratpack code, conceptual "how does Ratpack work"
-  questions, and analyzing apps not built on Ratpack (plain Spring, Struts, etc.). It is a
-  worked example of framework-specific analysis built entirely from CodeLens's general
-  primitives — `classes`, `calls`, `xref`, `deps`, `methods`, `annotations`, `source` —
-  with the Ratpack knowledge supplied by this skill's reference docs.
+  Analyze an existing Ratpack codebase or scope, size, order, and estimate a migration
+  to Spring, Micronaut, Helidon, or another JVM framework. Use for finding handlers,
+  mapping Chain routes, counting Promise/Blocking.get/fork/async usage, spotting
+  handlers that block the compute thread, locating Guice modules and Registry bindings,
+  and listing external integrations. Even simple requests like "find the handlers" or
+  "count Promise usage" can involve lambdas and invokedynamic that text search misses.
+  Skip this skill for scaffolding or writing new Ratpack code, general Ratpack concepts,
+  and applications that do not use Ratpack.
 ---
 
 # Ratpack Migration Analysis

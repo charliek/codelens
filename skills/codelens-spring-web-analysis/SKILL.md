@@ -1,23 +1,17 @@
 ---
 name: codelens-spring-web-analysis
 description: |
-  Use this skill to examine, inventory, search, or navigate an existing Spring web application —
-  Spring MVC, Spring WebFlux, or a hybrid of both. It covers: finding controllers and listing
-  every endpoint with its HTTP verb / path / handler / return type; resolving which controller
-  handles a given route; tracing a request from endpoint → service → repository; finding what
-  injects a given bean (blast radius before a refactor); classifying reactive (`Mono`/`Flux`)
-  vs blocking handlers; finding blocking calls (`.block()`, JDBC, `RestTemplate`, `Thread.sleep`)
-  sitting inside reactive code; mapping `@Transactional` boundaries (incl. proxy self-invocation
-  traps), `@ControllerAdvice`/`@ExceptionHandler`, `@PreAuthorize` + `SecurityFilterChain` rules,
-  `@ConfigurationProperties`/`@Value`, and MapStruct DTO↔entity mappers. Spring spreads routing
-  across class- and method-level annotations, hides WebFlux functional routes and security rules
-  inside builder lambdas, and uses byte-identical annotations for MVC and WebFlux — so reach for
-  this skill even when the request sounds like a simple "find the controller for `GET /orders`,"
-  "list the endpoints," "is this handler reactive," or a grep-style lookup. Also covers scoping an
-  MVC↔WebFlux migration. Skip it for writing or scaffolding new Spring code, conceptual
-  "how does Spring work" questions, and analyzing non-Spring apps. A worked example of
-  framework-specific analysis built entirely on CodeLens's general primitives — `classes`,
-  `methods`, `calls`, `xref`, `deps`, `annotations`, `source`.
+  Analyze existing Spring MVC, WebFlux, or hybrid applications. Find controllers,
+  inventory endpoints by HTTP verb, path, handler and return type, resolve "what
+  handles GET /orders?", trace requests through services and repositories, and find
+  bean injection sites. Use for functional routes hidden in lambdas, classifying
+  reactive (Mono/Flux) vs blocking handlers, spotting .block(), JDBC, RestTemplate
+  or Thread.sleep in reactive code, and scoping MVC/WebFlux migrations. Map
+  @Transactional boundaries and self-invocation, @ControllerAdvice, @ExceptionHandler,
+  @PreAuthorize, SecurityFilterChain, @ConfigurationProperties, @Value, and MapStruct
+  mappers. Use even for simple endpoint lookups because class and method annotations
+  compose. Skip for scaffolding, writing new Spring code, general Spring concepts,
+  or non-Spring applications.
 ---
 
 # Spring Web Analysis (MVC + WebFlux)
@@ -99,12 +93,13 @@ codelens xref jakarta.persistence.Entity --json | jq '.countsByKind'   # non-emp
 
 ## Step 2 — Endpoint inventory
 
-**Annotated controllers** (MVC and WebFlux). Run the bundled helper, which joins each
+**Annotated controllers** (MVC and WebFlux). From this skill's directory, run the bundled
+helper with the absolute project path. It joins each
 controller's class-level `@RequestMapping` base path with every mapped method's path + verb and
 flags reactive return types:
 
 ```bash
-scripts/endpoints.sh /path/to/project
+bash scripts/endpoints.sh /path/to/project
 ```
 
 It is built on these primitives, which you can also run directly:
