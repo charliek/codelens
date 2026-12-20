@@ -96,16 +96,28 @@ channel changes.
 
 ### 2. Install the skills
 
-The skills teach your agent to drive the codelens CLI, so install the CLI (step 1)
-first. The general route — [`skills`](https://skills.sh) — installs into Claude Code,
-GitHub Copilot, OpenCode, and many other agents, auto-detecting the ones you have:
+The CLI bundles five skills for JVM analysis, source lookup, Kotlin linting,
+Ratpack and Spring Web. Run this after installing or upgrading the CLI to
+install or refresh all five offline.
+
+```bash
+codelens skill install
+```
+
+Each skill lives in `~/.agents/skills/` with a relative link in
+`~/.claude/skills/`. Use `--no-claude` if you use the Claude plugin. For a
+single repository, run `codelens skill install --project` from its root.
+Add `--claude` for project links. See the [CLI reference](docs/reference/cli.md#agent-skills)
+before switching installers or replacing existing skills.
+
+You can also install from this repository with [skills.sh](https://skills.sh)
+and select the skills and agents you want.
 
 ```bash
 npx skills add charliek/codelens
 ```
 
-For Claude Code, a native plugin is also available (it namespaces the skills as
-`codelens:<name>`):
+The native Claude Code plugin exposes names such as `codelens:codelens-jvm-analysis`.
 
 ```bash
 /plugin marketplace add charliek/codelens

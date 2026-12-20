@@ -47,7 +47,7 @@ skill; codelens supplies the exhaustive facts.
 
 ## Skills as the worked example
 
-codelens publishes Claude Code [skills](https://github.com/charliek/codelens/tree/main/skills)
+codelens publishes [agent skills](https://github.com/charliek/codelens/tree/main/skills)
 that encode exactly these recipes. The **`codelens-ratpack-analysis`** skill is
 the canonical worked example: it reproduces a framework-specific migration
 assessment (handlers, async usage, DI bindings, routes, anti-patterns,
