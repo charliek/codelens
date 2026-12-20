@@ -113,14 +113,32 @@ codelens version
 
 ## Install the skills
 
-codelens publishes four agent skills — JVM analysis, source lookup, Kotlin
-linting, and Ratpack migration analysis — that drive the codelens CLI for you.
-Install the CLI (above) first; the skills shell out to it.
+The five agent skills cover JVM analysis, source lookup, Kotlin linting,
+Ratpack and Spring Web. They run the CodeLens CLI, so install it first.
+Choose one method to manage each copy.
+
+=== "Bundled with the CLI"
+
+    Install all five skills offline. Repeat the same command after upgrading
+    CodeLens to refresh the managed files.
+
+    ```bash
+    codelens skill install
+    ```
+
+    The CLI writes to `~/.agents/skills/` and creates one relative link per
+    skill in `~/.claude/skills/`. If you already use the Claude Code plugin,
+    add `--no-claude` to skip those links.
+
+    For a single checkout, run `codelens skill install --project` in the
+    checkout root. Add `--claude` if you also want project links.
+    See [Agent skills](../reference/cli.md#agent-skills) for conflict handling
+    and JSON output.
 
 === "Any agent (skills.sh)"
 
-    Installs into Claude Code, GitHub Copilot, OpenCode, and many other agents,
-    auto-detecting the ones you have:
+    Use skills.sh to select individual skills and agent destinations from the
+    repository. Append `--list` to preview the available skills.
 
     ```bash
     npx skills add charliek/codelens
@@ -128,7 +146,7 @@ Install the CLI (above) first; the skills shell out to it.
 
 === "Claude Code plugin"
 
-    A native alternative that namespaces the skills as `codelens:<name>`:
+    The plugin uses names such as `codelens:codelens-jvm-analysis`.
 
     ```text
     /plugin marketplace add charliek/codelens

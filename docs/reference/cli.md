@@ -43,7 +43,8 @@ The CLI commands map to server API endpoints as follows:
 
 ## Global Options
 
-All commands support these options:
+The [skill installer](#agent-skills) uses a boolean `--project` flag. Other commands
+accept a Gradle project path.
 
 | Option | Description |
 |--------|-------------|
@@ -77,6 +78,69 @@ codelens classes list --table | less       # table, even when piped
 `--json` and `--table` are mutually exclusive. **Agents and scripts should pass
 `--json` explicitly** — it is the canonical, stable contract; the table layout
 is for humans and may change.
+
+---
+
+## Agent skills
+
+`codelens skill` prints help. `codelens skill install` installs the five skills,
+their reference files and the Spring Web helper from the binary. It works offline
+without Java, a server, a Gradle project or a copy of the repository.
+
+```bash
+codelens skill install                     # user skills and Claude links
+codelens skill install --no-claude         # user skills only
+codelens skill install --project           # current directory, no links
+codelens skill install --project --claude  # current directory with links
+```
+
+| Flag | Effect |
+|------|--------|
+| `--project` | Write to `./.agents/skills/<name>/` instead of `~/.agents/skills/<name>/`. Takes no path. Change directories first. |
+| `--claude` | Create a relative link at `.claude/skills/<name>` in the selected scope. Enabled by default for user installs. |
+| `--no-claude` | Leave Claude links untouched, including existing links. Mutually exclusive with `--claude`. |
+| `--force` | Replace conflicting files, whole directories and foreign links across all five destinations and any requested links. Replacing a symlink leaves its target intact. |
+| `--json` | Print one JSON object on stdout. Automatic when piped. |
+| `--table` | Print one row per skill with its status, directory and optional link. Automatic on a terminal. Mutually exclusive with `--json`. |
+
+### Updates and conflicts
+
+After upgrading CodeLens, repeat the install command with the same scope and
+link options. The CLI uses a `.codelens-managed` marker in each skill directory.
+It refreshes changed or missing bundled files, **including local edits to those
+files**. Keep customizations outside managed directories.
+
+The installer checks all destinations before writing. An unmarked directory
+(including a skills.sh copy), extra files or a foreign link stops the install.
+Back up anything you want to keep before using `--force`. Project installs
+reject symlinked parent directories. User installs support symlinked dotfiles.
+Overlapping skill roots are refused even with `--force`. If a swap or link
+verification fails, CodeLens attempts to restore the previous set and reports
+any failed restore with its backup location.
+
+The [Claude plugin](../getting-started/installation.md#install-the-skills)
+provides namespaced commands. To keep it alongside the CLI-managed skills for
+other agents, remove any previously created CodeLens links in `~/.claude/skills/`
+and use `--no-claude` on future installs.
+
+### Output and exit codes
+
+`codelens skill install --json` returns a `skills` array and an optional
+top-level `note` when the user has enabled the Claude plugin as well as links.
+Each array entry contains the following fields.
+
+| Field | Meaning |
+|-------|---------|
+| `skill`, `version` | Skill directory name and bundled CLI version |
+| `scope` | `user` or `project` |
+| `status` | `installed` for a fresh install, `updated` for changed files or links, `unchanged` when no write was needed |
+| `dir` | Absolute path to the directory containing the real files |
+| `files` | Relative paths of bundled files, excluding the management marker |
+| `link`, `target` | Absolute Claude link path and its relative target, both omitted when links are disabled |
+
+Exit code `0` means success (including help and unchanged installs), `1` means
+installation failed, and `2` means invalid usage. In JSON mode a failure returns
+an object with an `error` string on stdout.
 
 ---
 
