@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -42,6 +43,7 @@ func newRootCmd() *cobra.Command {
 
 	root.AddCommand(
 		newVersionCmd(),
+		newSkillCmd(),
 		newStartCmd(),
 		newStopCmd(),
 		newStatusCmd(),
@@ -65,27 +67,29 @@ func newRootCmd() *cobra.Command {
 // Execute runs the root command and exits with the appropriate ExitCode.
 func Execute() {
 	root := newRootCmd()
-	err := root.Execute()
+	cmd, err := root.ExecuteC()
 	if err == nil {
 		os.Exit(int(clierrors.Success))
 	}
 
+	// Include Cobra validation errors in the skill command's JSON contract.
+	if (cmd.CommandPath() == "codelens skill" || cmd.CommandPath() == "codelens skill install") && resolveMode() == modeJSON {
+		_ = json.NewEncoder(cmd.OutOrStdout()).Encode(map[string]string{"error": err.Error()})
+	} else if err.Error() != "" {
+		fmt.Fprintln(os.Stderr, "Error:", err.Error())
+	}
+	os.Exit(int(exitCode(err)))
+}
+
+func exitCode(err error) clierrors.ExitCode {
 	var cliErr *clierrors.CLIError
 	if errors.As(err, &cliErr) {
-		if cliErr.Message != "" {
-			fmt.Fprintln(os.Stderr, "Error:", cliErr.Message)
-		}
-		os.Exit(int(cliErr.Code))
+		return cliErr.Code
 	}
-
-	// Cobra usage errors (unknown command, missing required flag).
 	if isUsageError(err) {
-		fmt.Fprintln(os.Stderr, "Error:", err.Error())
-		os.Exit(int(clierrors.InvalidUsage))
+		return clierrors.InvalidUsage
 	}
-
-	fmt.Fprintln(os.Stderr, "Error:", err.Error())
-	os.Exit(int(clierrors.GeneralError))
+	return clierrors.GeneralError
 }
 
 // isUsageError returns true for Cobra errors that should map to exit code 2.
