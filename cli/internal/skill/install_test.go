@@ -301,3 +301,34 @@ func TestRollbackWholeSet(t *testing.T) {
 	missing(t, second.Link)
 	noTemps(t, opts.Base)
 }
+
+func TestFileAddedAfterPreflight(t *testing.T) {
+	opts := Options{Base: t.TempDir(), Link: true}
+	r := install(t, opts).Skills[0]
+	doc := filepath.Join(r.Dir, "SKILL.md")
+	must(t, os.WriteFile(doc, []byte("old version"), 0o644))
+	canonical, err := resolveParent(opts, ".agents")
+	must(t, err)
+	claude, err := resolveParent(opts, ".claude")
+	must(t, err)
+	result, changes, err := plan(opts, canonical, claude, r.Skill)
+	must(t, err)
+
+	// A writer can add a file without changing the directory's identity.
+	notes := filepath.Join(r.Dir, "notes.md")
+	must(t, os.WriteFile(notes, []byte("keep me"), 0o644))
+	if err := apply(opts, changes, []Result{result}); err == nil {
+		t.Fatal("replaced directory with unexpected files")
+	}
+	for path, want := range map[string]string{doc: "old version", notes: "keep me"} {
+		got, err := os.ReadFile(path)
+		must(t, err)
+		if string(got) != want {
+			t.Errorf("%s = %q, want %q", path, got, want)
+		}
+	}
+	if !sameDirectory(r.Dir, r.Link) {
+		t.Fatal("lost Claude link")
+	}
+	noTemps(t, opts.Base)
+}

@@ -88,7 +88,7 @@ func apply(opts Options, changes []*change, results []Result) (err error) {
 		}
 	}
 
-	if err := commit(changes, results); err != nil {
+	if err := commit(changes, results, opts.Force); err != nil {
 		return err
 	}
 	// All destinations have been verified. Backups are now safe to delete.
@@ -115,7 +115,7 @@ func (c *change) stage() error {
 	return nil
 }
 
-func commit(changes []*change, results []Result) (err error) {
+func commit(changes []*change, results []Result, force bool) (err error) {
 	defer func() {
 		if err != nil {
 			for i := len(changes) - 1; i >= 0; i-- {
@@ -132,10 +132,29 @@ func commit(changes []*change, results []Result) (err error) {
 			return fmt.Errorf("%s changed during install, retry", c.leaf)
 		}
 		if current != nil {
-			if err := c.root.Rename(c.leaf, filepath.Join(c.temp, "old")); err != nil {
+			backup := filepath.Join(c.temp, "old")
+			if err := c.root.Rename(c.leaf, backup); err != nil {
 				return err
 			}
 			c.moved = true
+			moved, err := c.root.Lstat(backup)
+			if err != nil {
+				return err
+			}
+			if !os.SameFile(current, moved) {
+				return fmt.Errorf("%s changed during backup, retry", c.leaf)
+			}
+			// Directory identity alone cannot detect files added during staging.
+			// Check the actual backup while rollback can still restore it.
+			if !force && current.IsDir() {
+				managed, _, err := compare(filepath.Join(c.root.Name(), backup), c.files)
+				if err != nil {
+					return fmt.Errorf("recheck %s: %w", c.leaf, err)
+				}
+				if !managed {
+					return fmt.Errorf("%s changed during install, refusing to replace unmanaged files", c.leaf)
+				}
+			}
 		}
 		if err := c.root.Rename(filepath.Join(c.temp, "new"), c.leaf); err != nil {
 			return err
