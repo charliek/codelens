@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.1.1
+
+Added:
+- **Bundled agent skills & `codelens skill install`** (#65) — embeds all five
+  repository skills (`codelens-jvm-analysis`, `codelens-kotlin-linting`,
+  `codelens-ratpack-analysis`, `codelens-source-lookup`,
+  `codelens-spring-web-analysis`) directly from `skills/` and installs or
+  refreshes them under `~/.agents/skills/<name>/` (`.codelens-managed` marker)
+  with per-skill relative symlinks at `~/.claude/skills/<name>`. Supports
+  `--no-claude`, `--project`, `--claude`, `--force`, `--json` (multi-skill
+  `{"skills": [...]}` envelope), and `--table`, with four-phase preflight,
+  `os.OpenRoot` project confinement, post-move TOCTOU recheck, whole-set
+  rollback, and Claude plugin overlap advisory.
+
+Maintenance:
+- Updated release-flow and skill installation docs (#63, #65), dropped the
+  Codecov CI upload (#64), and refreshed GitHub Actions and Zensical deps
+  (#61, #62).
+
 ## v0.1.0
 
 Breaking:
