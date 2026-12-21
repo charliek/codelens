@@ -17,7 +17,7 @@ import java.io.File
  * abort the build, surfacing as a [ClasspathResolutionException]. So a successful
  * resolve is itself the assertion that the script is config-cache compatible.
  *
- * The temp project pins Gradle 8.14 (the repo's own wrapper version, so the
+ * The temp project pins Gradle 9.9.4 (the repo's own wrapper version, so the
  * distribution is already cached and config cache is supported). It declares a
  * file dependency to exercise the non-module artifact path (classpath entry, no
  * coordinate mapping).
@@ -87,7 +87,7 @@ class GradleProjectResolverConfigCacheTest {
      * module dependencies are declared, so resolution is fully offline.
      */
     private fun writeMultiModuleProject(dir: File) {
-        // Pin Gradle 8.14 (repo wrapper version → distribution already cached, and
+        // Pin Gradle 9.9.4 (repo wrapper version → distribution already cached, and
         // configuration cache is supported). useBuildDistribution() only needs the
         // properties file, not the gradlew script or wrapper jar.
         val wrapperDir = File(dir, "gradle/wrapper").apply { mkdirs() }
@@ -95,7 +95,7 @@ class GradleProjectResolverConfigCacheTest {
             """
             distributionBase=GRADLE_USER_HOME
             distributionPath=wrapper/dists
-            distributionUrl=https://services.gradle.org/distributions/gradle-8.14-bin.zip
+            distributionUrl=https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
             zipStoreBase=GRADLE_USER_HOME
             zipStorePath=wrapper/dists
             """.trimIndent(),
