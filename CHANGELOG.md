@@ -1,6 +1,10 @@
 # Changelog
 
-## v0.1.1
+## v0.1.2
+
+*(v0.1.1 was never published — it stopped at `ci-gate` after a `version.txt`
+change invalidated Gradle's test cache and exposed a stale Gradle 8.14 pin in
+`GradleProjectResolverConfigCacheTest`; fixed in #66.)*
 
 Added:
 - **Bundled agent skills & `codelens skill install`** (#65) — embeds all five
@@ -15,6 +19,8 @@ Added:
   rollback, and Claude plugin overlap advisory.
 
 Maintenance:
+- Pinned `GradleProjectResolverConfigCacheTest` to Gradle `9.9.4` (matching
+  the repository wrapper) for JDK 25 compatibility (#66).
 - Updated release-flow and skill installation docs (#63, #65), dropped the
   Codecov CI upload (#64), and refreshed GitHub Actions and Zensical deps
   (#61, #62).
