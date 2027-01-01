@@ -220,6 +220,28 @@ func TestUninstall(t *testing.T) {
 	noTemps(t, home)
 }
 
+// Without links, install never looks at .claude. Neither may these fail on it.
+func TestUnusableClaudeLayout(t *testing.T) {
+	base, outside := t.TempDir(), t.TempDir()
+	theirs := filepath.Join(outside, "skills", "codelens-jvm-analysis")
+	must(t, os.MkdirAll(filepath.Dir(theirs), 0o755))
+	must(t, os.Symlink(filepath.Join(base, ".agents/skills/codelens-jvm-analysis"), theirs))
+	must(t, os.Symlink(outside, filepath.Join(base, ".claude")))
+	opts := Options{Base: base, Project: true}
+	first := install(t, opts)
+	for _, e := range status(t, base, true).Skills {
+		if e.State != stateManaged || e.Link != "" {
+			t.Errorf("bad entry: %+v", e)
+		}
+	}
+	_, err := Uninstall(opts)
+	must(t, err)
+	missing(t, first.Skills[0].Dir)
+	if _, err := os.Lstat(theirs); err != nil {
+		t.Errorf("removed a link outside the project: %v", err)
+	}
+}
+
 func TestUninstallRollback(t *testing.T) {
 	home := t.TempDir()
 	opts := Options{Base: home, Link: true}

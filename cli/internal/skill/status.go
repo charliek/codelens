@@ -104,10 +104,9 @@ func places(base string, project bool) ([]place, error) {
 	if err != nil {
 		return nil, err
 	}
-	claude, err := resolveParent(opts, ".claude")
-	if err != nil {
-		return nil, err
-	}
+	// An install without links never looks at .claude, so a layout there that
+	// CodeLens can't use must not stand in the way of its own copies.
+	claude, claudeErr := resolveParent(opts, ".claude")
 	entries, err := skills.Bundle.ReadDir(".")
 	if err != nil {
 		return nil, err
@@ -121,10 +120,13 @@ func places(base string, project bool) ([]place, error) {
 		if p.dir, err = inspect(canonical, p.name); err != nil {
 			return nil, err
 		}
-		if p.link, err = inspect(claude, p.name); err != nil {
-			return nil, err
-		}
 		p.dir.files = p.files
+		p.link = &change{}
+		if claudeErr == nil {
+			if p.link, err = inspect(claude, p.name); err != nil {
+				return nil, err
+			}
+		}
 		if p.link.old != nil {
 			link := filepath.Join(claude.path, p.name)
 			slot := filepath.Join(canonical.physical, p.name)
