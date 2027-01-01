@@ -159,8 +159,9 @@ not write stays, even with `--force`, and so does a link that leads elsewhere.
 
 `codelens skill status --json` returns `cli`, `version` (this binary's), `scope`,
 a `skills` array, and `update` and `remove`, the commands to run for each as lists
-of arguments. `update` keeps the links as they are, so it includes `--no-claude`
-when there are none. Each array entry contains the following fields.
+of arguments. For installed skills, `update` keeps the links as they are: it
+includes `--no-claude` when user skills have none, and `--claude` when project
+skills have them. Each array entry contains the following fields.
 
 | Field | Meaning |
 |-------|---------|
@@ -169,7 +170,7 @@ when there are none. Each array entry contains the following fields.
 | `link` | The Claude link, when there is one and it leads to `dir` |
 | `installed_version` | The CodeLens version that wrote the copy. Managed skills only |
 | `edited` | Whether the files changed since. `null` when an older version wrote them and that can't be told. Managed skills only |
-| `outdated` | Whether this binary ships other files than it last wrote. Managed skills only |
+| `outdated` | Whether this binary ships other files than it last wrote, or, for a copy from before the SHA-256, than is there. Managed skills only |
 
 `codelens skill uninstall --json` returns `cli`, `version`, `scope` and a `skills`
 array with `skill`, `dir`, `status` (`removed` or `absent`) and, when a link was
@@ -177,6 +178,7 @@ removed, `link`.
 
 The `.codelens-managed` marker in each skill holds the version and a SHA-256 over
 the installed files, so other tools can check for edits without running codelens.
+Copies from versions before these commands lack the SHA-256 until the next install.
 The [shared convention](https://github.com/charliek/agent-skills/blob/main/skills/cli-skills/SKILL.md)
 defines both.
 
