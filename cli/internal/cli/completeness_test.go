@@ -36,15 +36,17 @@ var tableAnalysisCommands = map[string]bool{
 // lifecycleOrUtilityCommands manage the server or print local state. They emit
 // their own tables inline (emitLifecycle) or are pure utilities.
 var lifecycleOrUtilityCommands = map[string]bool{
-	"codelens version":       true,
-	"codelens skill":         true,
-	"codelens skill install": true,
-	"codelens start":         true,
-	"codelens stop":          true,
-	"codelens status":        true,
-	"codelens restart":       true,
-	"codelens refresh":       true,
-	"codelens list":          true,
+	"codelens version":         true,
+	"codelens skill":           true,
+	"codelens skill install":   true,
+	"codelens skill status":    true,
+	"codelens skill uninstall": true,
+	"codelens start":           true,
+	"codelens stop":            true,
+	"codelens status":          true,
+	"codelens restart":         true,
+	"codelens refresh":         true,
+	"codelens list":            true,
 }
 
 func leafCommandPaths(root *cobra.Command) []string {

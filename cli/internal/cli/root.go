@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 
 	clierrors "github.com/charliek/codelens/cli/internal/errors"
+	"github.com/charliek/codelens/cli/internal/version"
 	"github.com/spf13/cobra"
 )
 
@@ -23,9 +25,11 @@ func newRootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:           "codelens",
 		Short:         "Analyze JVM codebases: classes, methods, calls, cross-references, and dependencies.",
+		Version:       version.Value,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
+	root.SetVersionTemplate("codelens-cli {{.Version}}\n")
 
 	root.PersistentFlags().StringVarP(&flagProject, "project", "p", "", "Path to the target Gradle project (defaults to cwd)")
 	root.PersistentFlags().BoolVar(&flagJSON, "json", false, "Force JSON output (default when stdout is not a TTY)")
@@ -73,7 +77,7 @@ func Execute() {
 	}
 
 	// Include Cobra validation errors in the skill command's JSON contract.
-	if (cmd.CommandPath() == "codelens skill" || cmd.CommandPath() == "codelens skill install") && resolveMode() == modeJSON {
+	if strings.HasPrefix(cmd.CommandPath()+" ", "codelens skill ") && resolveMode() == modeJSON {
 		_ = json.NewEncoder(cmd.OutOrStdout()).Encode(map[string]string{"error": err.Error()})
 	} else if err.Error() != "" {
 		fmt.Fprintln(os.Stderr, "Error:", err.Error())

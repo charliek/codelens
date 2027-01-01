@@ -9,7 +9,8 @@ import (
 	"path/filepath"
 )
 
-// A change replaces one leaf, either a directory of files or a relative link.
+// A change replaces one leaf, either a directory of files or a relative link,
+// or takes it away.
 // All rename operations are relative to the physical parent of skills/, keeping
 // staged entries and backups out of the directories scanned by agent hosts.
 type change struct {
@@ -18,6 +19,7 @@ type change struct {
 	old    fs.FileInfo
 	files  []file
 	target string
+	remove bool
 
 	root             *os.Root
 	temp             string
@@ -99,6 +101,9 @@ func apply(opts Options, changes []*change, results []Result) (err error) {
 }
 
 func (c *change) stage() error {
+	if c.remove {
+		return nil
+	}
 	next := filepath.Join(c.temp, "new")
 	if c.target != "" {
 		return c.root.Symlink(c.target, next)
@@ -129,7 +134,7 @@ func commit(changes []*change, results []Result, force bool) (err error) {
 			return err
 		}
 		if (current == nil) != (c.old == nil) || (current != nil && !os.SameFile(current, c.old)) {
-			return fmt.Errorf("%s changed during install, retry", c.leaf)
+			return fmt.Errorf("%s changed meanwhile, retry", c.leaf)
 		}
 		if current != nil {
 			backup := filepath.Join(c.temp, "old")
@@ -146,7 +151,12 @@ func commit(changes []*change, results []Result, force bool) (err error) {
 			}
 			// Directory identity alone cannot detect files added during staging.
 			// Check the actual backup while rollback can still restore it.
-			if !force && current.IsDir() {
+			switch {
+			case c.remove && current.IsDir():
+				if err := removable(filepath.Join(c.root.Name(), backup), c.files, force); err != nil {
+					return fmt.Errorf("%s changed while it was being removed", c.leaf)
+				}
+			case !force && current.IsDir():
 				managed, _, err := compare(filepath.Join(c.root.Name(), backup), c.files)
 				if err != nil {
 					return fmt.Errorf("recheck %s: %w", c.leaf, err)
@@ -155,6 +165,9 @@ func commit(changes []*change, results []Result, force bool) (err error) {
 					return fmt.Errorf("%s changed during install, refusing to replace unmanaged files", c.leaf)
 				}
 			}
+		}
+		if c.remove {
+			continue
 		}
 		if err := c.root.Rename(filepath.Join(c.temp, "new"), c.leaf); err != nil {
 			return err
@@ -174,6 +187,12 @@ func (c *change) rollback() error {
 	var err error
 	if c.installed {
 		err = c.root.Rename(c.leaf, filepath.Join(c.temp, "new"))
+	}
+	if err == nil && c.moved && c.remove {
+		// Renaming a link would replace a file that appeared here since.
+		if _, statErr := c.root.Lstat(c.leaf); !errors.Is(statErr, fs.ErrNotExist) {
+			err = errors.New("something else is there now")
+		}
 	}
 	if err == nil && c.moved {
 		err = c.root.Rename(backup, c.leaf)
