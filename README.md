@@ -107,7 +107,8 @@ codelens skill install
 Each skill lives in `~/.agents/skills/` with a relative link in
 `~/.claude/skills/`. Use `--no-claude` if you use the Claude plugin. For a
 single repository, run `codelens skill install --project` from its root.
-Add `--claude` for project links. See the [CLI reference](docs/reference/cli.md#agent-skills)
+Add `--claude` for project links. `codelens skill status` shows which skills were
+edited or are outdated, and `codelens skill uninstall` removes them. See the [CLI reference](docs/reference/cli.md#agent-skills)
 before switching installers or replacing existing skills.
 
 You can also install from this repository with [skills.sh](https://skills.sh)

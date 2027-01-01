@@ -2,6 +2,7 @@ package skill
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -47,7 +48,16 @@ func loadFiles(name string) ([]file, error) {
 	if err != nil {
 		return nil, err
 	}
-	return append(files, file{marker, []byte(markerPrefix + version.Value + ")\n"), 0o644}), nil
+	sums := make(map[string][sha256.Size]byte)
+	for _, f := range files {
+		sums[f.name] = sha256.Sum256(f.data)
+	}
+	mark := markerPrefix + version.Value + ")\n" + fingerprintLine(fingerprint(sums))
+	return append(files, file{marker, []byte(mark), 0o644}), nil
+}
+
+func ownMarker(data []byte) bool {
+	return bytes.HasPrefix(data, []byte(markerPrefix)) && bytes.HasSuffix(data, []byte(")\n"))
 }
 
 // compare accepts missing or outdated bundled files in a marked installation,
@@ -83,7 +93,7 @@ func compare(dir string, files []file) (managed, identical bool, err error) {
 			return err
 		}
 		if rel == marker {
-			managed = bytes.HasPrefix(data, []byte(markerPrefix)) && bytes.HasSuffix(data, []byte(")\n"))
+			managed = ownMarker(data)
 		}
 		if !bytes.Equal(data, f.data) || mode&0o100 != f.mode&0o100 {
 			identical = false

@@ -43,6 +43,8 @@ func TestSkillCLI(t *testing.T) {
 		{"skill", "install", "--claude", "--no-claude", "--json"},
 		{"skill", "install", "--project", "secret-token", "--json"},
 		{"skill", "install", "--json", "--table"},
+		{"skill", "status", "secret-token", "--json"},
+		{"skill", "uninstall", "secret-token", "--json"},
 	} {
 		out := run(2, args...)
 		var failure map[string]string
@@ -92,5 +94,54 @@ func TestSkillCLI(t *testing.T) {
 	}
 	if table := run(0, "skill", "install", "--force", "--table"); !strings.Contains(table, "updated") || strings.HasPrefix(table, "{") {
 		t.Fatal(table)
+	}
+	type entry struct {
+		State, Status, Link string
+		Edited, Outdated    *bool
+	}
+	skills := func(args ...string) []entry {
+		t.Helper()
+		var report struct {
+			CLI    string
+			Skills []entry
+		}
+		out := run(0, append([]string{"skill"}, args...)...)
+		if err := json.Unmarshal([]byte(out), &report); err != nil || report.CLI != "codelens" || len(report.Skills) != 5 {
+			t.Fatalf("bad JSON: %s", out)
+		}
+		return report.Skills
+	}
+	for _, e := range skills("status", "--json") {
+		if e.State != "managed" || e.Link == "" || e.Edited == nil || *e.Edited || e.Outdated == nil || *e.Outdated {
+			t.Errorf("bad status: %+v", e)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(filepath.Dir(path), "SKILL.md"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if table := run(0, "skill", "status", "--table"); !strings.Contains(table, "edited") {
+		t.Fatal(table)
+	}
+	out = run(1, "skill", "uninstall", "--json")
+	if json.Unmarshal([]byte(out), &failure) != nil || !strings.Contains(failure["error"], "--force") {
+		t.Fatal(out)
+	}
+	for _, e := range skills("uninstall", "--force", "--json") {
+		if e.Status != "removed" || e.Link == "" {
+			t.Errorf("bad removal: %+v", e)
+		}
+	}
+	for _, e := range skills("status", "--json") {
+		if e.State != "missing" || e.Edited != nil {
+			t.Errorf("bad status: %+v", e)
+		}
+	}
+	for _, e := range skills("status", "--project", "--json") {
+		if e.State != "managed" {
+			t.Errorf("bad project status: %+v", e)
+		}
+	}
+	if out := run(0, "--version"); out != run(0, "version") {
+		t.Errorf("--version says %q", out)
 	}
 }
