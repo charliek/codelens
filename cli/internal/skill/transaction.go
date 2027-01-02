@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
 // A change replaces one leaf, either a directory of files or a relative link,
@@ -24,6 +25,9 @@ type change struct {
 	root             *os.Root
 	temp             string
 	moved, installed bool
+	// checked is all that a removal may delete of the copy it moved: what its
+	// last look found there. Nil means everything.
+	checked []string
 }
 
 func inspect(p parent, name string) (*change, error) {
@@ -80,7 +84,7 @@ func apply(opts Options, changes []*change, results []Result) (err error) {
 		defer func() {
 			// Never delete the last copy of a destination we failed to restore.
 			if !c.moved {
-				if cleanupErr := c.root.RemoveAll(c.temp); cleanupErr != nil {
+				if cleanupErr := c.cleanUp(); cleanupErr != nil {
 					err = errors.Join(err, fmt.Errorf("cleanup %s: %w", filepath.Join(c.root.Name(), c.temp), cleanupErr))
 				}
 			}
@@ -153,7 +157,8 @@ func commit(changes []*change, results []Result, force bool) (err error) {
 			// Check the actual backup while rollback can still restore it.
 			switch {
 			case c.remove && current.IsDir():
-				if err := removable(filepath.Join(c.root.Name(), backup), c.files, force); err != nil {
+				c.checked, err = removable(filepath.Join(c.root.Name(), backup), c.files, force)
+				if err != nil {
 					return fmt.Errorf("%s changed while it was being removed", c.leaf)
 				}
 			case !force && current.IsDir():
@@ -180,6 +185,22 @@ func commit(changes []*change, results []Result, force bool) (err error) {
 		}
 	}
 	return nil
+}
+
+// cleanUp deletes the workspace. A program that still has the moved copy open
+// can add a file to it after the last look. Deleting only what was seen then
+// leaves that file, because its directory isn't empty.
+func (c *change) cleanUp() error {
+	if c.checked == nil {
+		return c.root.RemoveAll(c.temp)
+	}
+	for _, path := range slices.Backward(c.checked) {
+		err := c.root.Remove(filepath.Join(c.temp, "old", path))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	return c.root.Remove(c.temp)
 }
 
 func (c *change) rollback() error {

@@ -197,7 +197,7 @@ func Uninstall(opts Options) (Removal, error) {
 	for _, p := range all {
 		gone := Removed{Skill: p.name, Status: "absent", Dir: p.dirPath, Link: p.linkPath}
 		if p.dir.old != nil {
-			if err := removable(p.dirPath, p.files, opts.Force); err != nil {
+			if _, err := removable(p.dirPath, p.files, opts.Force); err != nil {
 				return Removal{}, err
 			}
 			p.dir.remove = true
@@ -214,44 +214,74 @@ func Uninstall(opts Options) (Removal, error) {
 	return r, apply(opts, changes, nil)
 }
 
-func removable(dir string, files []file, force bool) error {
-	state, found, err := inspectCopy(dir, files)
-	switch {
-	case err != nil:
-		return err
-	case state != stateManaged:
-		return fmt.Errorf("%s was not written by codelens, so it stays and nothing was removed", dir)
-	case force:
-		return nil
-	case found.Edited == nil:
-		return fmt.Errorf("%s may have been edited since codelens wrote it, use --force to remove it", dir)
-	case *found.Edited:
-		return fmt.Errorf("%s was edited since codelens wrote it, use --force to remove it", dir)
+// removable returns an error unless the copy at dir may be removed. Without
+// force it returns what is in the copy, so that nothing more than that goes.
+// With force the marker alone decides and everything goes, files that can't be
+// read too.
+func removable(dir string, files []file, force bool) ([]string, error) {
+	mark, err := readMarker(dir)
+	if err != nil {
+		return nil, err
 	}
-	return nil
+	if mark == nil {
+		return nil, fmt.Errorf("%s was not written by codelens, so it stays and nothing was removed", dir)
+	}
+	if force {
+		return nil, nil
+	}
+	now, paths, err := readTree(dir)
+	if err != nil {
+		return nil, err
+	}
+	switch found := compareCopy(mark, now, files); {
+	case found.Edited == nil:
+		return nil, fmt.Errorf("%s may have been edited since codelens wrote it, use --force to remove it", dir)
+	case *found.Edited:
+		return nil, fmt.Errorf("%s was edited since codelens wrote it, use --force to remove it", dir)
+	}
+	return paths, nil
 }
 
 // inspectCopy says what is at dir, and how it compares with its marker and
 // with what this binary would write.
 func inspectCopy(dir string, files []file) (string, *Copy, error) {
-	info, err := os.Lstat(dir)
+	mark, err := readMarker(dir)
 	if err != nil {
 		return "", nil, err
 	}
-	if !info.IsDir() {
+	if mark == nil {
 		return stateUnmanaged, nil, nil
+	}
+	now, _, err := readTree(dir)
+	if err != nil {
+		return "", nil, err
+	}
+	return stateManaged, compareCopy(mark, now, files), nil
+}
+
+// readMarker returns the marker of the copy at dir, or nil when CodeLens
+// didn't write what is there.
+func readMarker(dir string) ([]byte, error) {
+	info, err := os.Lstat(dir)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() {
+		return nil, nil
 	}
 	mark, _, err := readRegular(filepath.Join(dir, marker), syscall.O_NOFOLLOW)
 	if errors.Is(err, fs.ErrPermission) {
-		return "", nil, err
+		return nil, err
 	}
 	if err != nil || !ownMarker(mark) {
-		return stateUnmanaged, nil, nil
+		return nil, nil
 	}
-	now, err := treeFingerprint(dir)
-	if err != nil {
-		return "", nil, err
-	}
+	return mark, nil
+}
+
+// compareCopy compares a copy, which has the fingerprint now, with its marker
+// and with files, which this binary would write.
+func compareCopy(mark []byte, now string, files []file) *Copy {
 	ours := ""
 	for _, f := range files {
 		if f.name == marker {
@@ -270,7 +300,7 @@ func inspectCopy(dir string, files []file) (string, *Copy, error) {
 	default:
 		found.Outdated = true
 	}
-	return stateManaged, found, nil
+	return found
 }
 
 // The marker's last line fingerprints the files written beside it. It ends
@@ -296,20 +326,23 @@ func fingerprint(sums map[string][sha256.Size]byte) string {
 	return fmt.Sprintf("%x", sha256.Sum256(lines.Bytes()))
 }
 
-// treeFingerprint is the fingerprint of the files under root, or "" when
-// something there is not a plain file that CodeLens could have written.
-func treeFingerprint(root string) (string, error) {
+// readTree returns the fingerprint of the files under root, or "" when
+// something there is not a plain file that CodeLens could have written. paths
+// is everything it found, relative to root and with root itself as ".", each
+// directory before what it holds.
+func readTree(root string) (sum string, paths []string, err error) {
 	sums := make(map[string][sha256.Size]byte)
 	foreign := errors.New("not a plain file")
-	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil || entry.IsDir() {
+	err = filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
 			return err
 		}
 		name, err := filepath.Rel(root, path)
 		if err != nil {
 			return err
 		}
-		if name == marker || (entry.Name() == ".DS_Store" && entry.Type().IsRegular()) {
+		paths = append(paths, name)
+		if entry.IsDir() || name == marker || (entry.Name() == ".DS_Store" && entry.Type().IsRegular()) {
 			return nil
 		}
 		data, _, err := readRegular(path, syscall.O_NOFOLLOW)
@@ -323,10 +356,10 @@ func treeFingerprint(root string) (string, error) {
 		return nil
 	})
 	if errors.Is(err, foreign) {
-		return "", nil
+		return "", nil, nil
 	}
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
-	return fingerprint(sums), nil
+	return fingerprint(sums), paths, nil
 }
