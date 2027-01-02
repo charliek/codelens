@@ -55,13 +55,13 @@ func TestFingerprintVector(t *testing.T) {
 	} {
 		must(t, os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644))
 	}
-	got, err := treeFingerprint(dir)
+	got, _, err := readTree(dir)
 	must(t, err)
 	if want := "fbd45a481ea0fd73ae4a10f6ad7ecec299c21f96c1cd2a0f27bdb5cf9bfaa297"; got != want {
 		t.Errorf("got %s, want %s", got, want)
 	}
 	must(t, os.Symlink("SKILL.md", filepath.Join(dir, "link")))
-	if got, err = treeFingerprint(dir); got != "" || err != nil {
+	if got, _, err = readTree(dir); got != "" || err != nil {
 		t.Errorf("a symlink was accepted: %q, %v", got, err)
 	}
 }
@@ -100,7 +100,7 @@ func TestStatus(t *testing.T) {
 
 	// An earlier version's files, as that version wrote them.
 	must(t, os.WriteFile(doc, []byte("earlier"), 0o644))
-	sum, err := treeFingerprint(dir)
+	sum, _, err := readTree(dir)
 	must(t, err)
 	must(t, os.WriteFile(mark, []byte(oldMarker+fingerprintLine(sum)), 0o644))
 	if e := check(t, home, 1, "outdated"); e.Version != "0.1.2" {
@@ -207,6 +207,14 @@ func TestUninstall(t *testing.T) {
 	noTemps(t, home)
 	remove(t, true, "removed")
 
+	// With --force, a file that can't be read is no reason to keep the copy.
+	install(t, linked)
+	must(t, os.WriteFile(filepath.Join(last.Dir, "locked"), nil, 0))
+	if _, err := Uninstall(opts); err == nil {
+		t.Fatal("removed a copy with a file that isn't CodeLens's")
+	}
+	remove(t, true, "removed")
+
 	// What CodeLens didn't write stays, whatever the flags.
 	install(t, linked)
 	must(t, os.Remove(filepath.Join(last.Dir, marker)))
@@ -267,4 +275,39 @@ func TestUninstallRollback(t *testing.T) {
 	}
 	check(t, home, 4, "")
 	noTemps(t, home)
+}
+
+// A program with a folder open can add a file after the last look at it.
+func TestUninstallKeepsWhatCameLate(t *testing.T) {
+	for _, late := range []bool{false, true} {
+		home := t.TempDir()
+		opts := Options{Base: home}
+		first := install(t, opts)
+		// Neither counts as an edit, so both go with the copy.
+		must(t, os.WriteFile(filepath.Join(first.Skills[0].Dir, ".DS_Store"), nil, 0o644))
+		must(t, os.Mkdir(filepath.Join(first.Skills[0].Dir, "empty"), 0o755))
+		all, err := places(home, false)
+		must(t, err)
+		c := all[0].dir
+		c.remove, c.temp = true, ".codelens-install-test"
+		c.root, err = openParent(opts, c.parent)
+		must(t, err)
+		must(t, c.root.Mkdir(c.temp, 0o700))
+		must(t, commit([]*change{c}, nil, false))
+		notes := filepath.Join(c.root.Name(), c.temp, "old", "notes")
+		if late {
+			must(t, os.WriteFile(notes, []byte("keep"), 0o644))
+		}
+		if err := c.cleanUp(); (err != nil) != late {
+			t.Errorf("late=%v: %v", late, err)
+		}
+		if late {
+			if text, err := os.ReadFile(notes); err != nil || string(text) != "keep" {
+				t.Errorf("the late file = %q, %v", text, err)
+			}
+		} else {
+			noTemps(t, home)
+		}
+		must(t, c.root.Close())
+	}
 }
