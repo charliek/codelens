@@ -142,6 +142,56 @@ Exit code `0` means success (including help and unchanged installs), `1` means
 installation failed, and `2` means invalid usage. In JSON mode a failure returns
 an object with an `error` string on stdout.
 
+### Checking and removing skills
+
+`codelens skill status` shows what is installed and changes nothing.
+`codelens skill uninstall` removes the five skills and the Claude links to them.
+Both take `--project`, `--json` and `--table`.
+
+```bash
+codelens skill status
+codelens skill uninstall
+```
+
+`uninstall` checks every skill first and removes all of them or none. A skill
+that was edited, or that might have been, needs `--force`. One that CodeLens did
+not write makes the command fail, even with `--force`, and nothing is removed. A
+link that leads elsewhere stays.
+
+Without `--force`, only the paths that were checked are deleted. A file that
+another program adds to a skill in that moment stays, and the error says where.
+With `--force`, files that can't be read go too.
+
+`codelens skill status --json` returns `cli`, `version` (this binary's), `scope`,
+a `skills` array, and `update` and `remove`, the commands to run for each as lists
+of arguments. For installed skills, `update` keeps the links as they are: it
+includes `--no-claude` when user skills have none, and `--claude` when project
+skills have them. When only some skills have a link, `update` links them all.
+Each array entry contains the following fields.
+
+| Field | Meaning |
+|-------|---------|
+| `skill`, `dir` | Skill name and the absolute path to its directory |
+| `state` | `managed` (CodeLens wrote it), `missing`, or `unmanaged` (something else is there) |
+| `link` | The Claude link, when there is one and it leads to `dir` |
+| `installed_version` | The CodeLens version that wrote the copy. Managed skills only |
+| `edited` | Whether the files changed since. `null` when an older version wrote them and that can't be told. Managed skills only |
+| `outdated` | Whether this binary ships other files than it last wrote, or, for a copy from before the SHA-256, than is there. Managed skills only |
+
+`codelens skill uninstall --json` returns `cli`, `version`, `scope` and a `skills`
+array with `skill`, `dir`, `status` (`removed` or `absent`) and, when a link was
+removed, `link`.
+
+Both commands exit with `0` on success, `1` on failure and `2` on invalid usage.
+`status` succeeds whatever it finds. `uninstall` succeeds when there is nothing to
+remove.
+
+The `.codelens-managed` marker in each skill holds the version and a SHA-256 over
+the installed files, so other tools can check for edits without running codelens.
+Copies from versions before these commands lack the SHA-256 until the next install.
+The [shared convention](https://github.com/charliek/agent-skills/blob/main/skills/cli-skills/SKILL.md)
+defines both.
+
 ---
 
 ## Server lifecycle
