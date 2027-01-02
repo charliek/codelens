@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.1.3
+
+Added:
+- **`codelens skill status`** (#72) — says for each of the five installed
+  skills whether it is missing, managed or someone else's, whether it was
+  edited since CodeLens wrote it, and whether it is behind this build.
+  `--json` adds the commands that update and remove them. Supports `--project`
+  and `--table`.
+- **`codelens skill uninstall`** (#72, #74) — removes all five skills and their
+  Claude Code links, or none of them. An edited copy needs `--force`, which also
+  removes one with files it can't read; a copy CodeLens didn't write always
+  stays. Without `--force` it deletes only what it checked, so a file added
+  meanwhile is kept.
+- **`codelens --version`** (#72) — prints what `codelens version` does; it used
+  to be an error.
+
+Changed:
+- The `.codelens-managed` marker gains a last line, a SHA-256 over the skill's
+  files (#72). `codelens skill install` adds it to copies from v0.1.2, which
+  then read as updated.
+
 ## v0.1.2
 
 *(v0.1.1 was never published — it stopped at `ci-gate` after a `version.txt`
