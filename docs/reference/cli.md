@@ -157,6 +157,10 @@ codelens skill uninstall
 that was edited, or that might have been, needs `--force`. One that CodeLens did
 not write stays, even with `--force`, and so does a link that leads elsewhere.
 
+Without `--force`, only the files that were checked are deleted. One that another
+program adds to a skill in that moment stays, and the error says where. With
+`--force`, files that can't be read go too.
+
 `codelens skill status --json` returns `cli`, `version` (this binary's), `scope`,
 a `skills` array, and `update` and `remove`, the commands to run for each as lists
 of arguments. For installed skills, `update` keeps the links as they are: it
