@@ -155,17 +155,19 @@ codelens skill uninstall
 
 `uninstall` checks every skill first and removes all of them or none. A skill
 that was edited, or that might have been, needs `--force`. One that CodeLens did
-not write stays, even with `--force`, and so does a link that leads elsewhere.
+not write makes the command fail, even with `--force`, and nothing is removed. A
+link that leads elsewhere stays.
 
-Without `--force`, only the files that were checked are deleted. One that another
-program adds to a skill in that moment stays, and the error says where. With
-`--force`, files that can't be read go too.
+Without `--force`, only the paths that were checked are deleted. A file that
+another program adds to a skill in that moment stays, and the error says where.
+With `--force`, files that can't be read go too.
 
 `codelens skill status --json` returns `cli`, `version` (this binary's), `scope`,
 a `skills` array, and `update` and `remove`, the commands to run for each as lists
 of arguments. For installed skills, `update` keeps the links as they are: it
 includes `--no-claude` when user skills have none, and `--claude` when project
-skills have them. Each array entry contains the following fields.
+skills have them. When only some skills have a link, `update` links them all.
+Each array entry contains the following fields.
 
 | Field | Meaning |
 |-------|---------|
@@ -179,6 +181,10 @@ skills have them. Each array entry contains the following fields.
 `codelens skill uninstall --json` returns `cli`, `version`, `scope` and a `skills`
 array with `skill`, `dir`, `status` (`removed` or `absent`) and, when a link was
 removed, `link`.
+
+Both commands exit with `0` on success, `1` on failure and `2` on invalid usage.
+`status` succeeds whatever it finds. `uninstall` succeeds when there is nothing to
+remove.
 
 The `.codelens-managed` marker in each skill holds the version and a SHA-256 over
 the installed files, so other tools can check for edits without running codelens.
